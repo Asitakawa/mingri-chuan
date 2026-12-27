@@ -1,0 +1,15 @@
+<svg width="460" height="640" viewBox="0 0 460 640" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="460" height="640" rx="230" fill="#DCEBFF"/>
+  <circle cx="230" cy="212" r="94" fill="#FFF9F0"/>
+  <path d="M137 196c7-94 65-138 117-138 61 0 111 44 112 128-23-20-48-30-81-30-60 0-94 25-148 40Z" fill="#6D9EDC"/>
+  <path d="M132 194c11 56 21 95 39 123 24 37 51 54 59 54 15 0 50-23 75-57 21-28 37-71 42-120-21-17-48-29-79-29-59 0-90 23-136 29Z" fill="#77AEEB"/>
+  <ellipse cx="194" cy="213" rx="11" ry="15" fill="#224E96"/>
+  <ellipse cx="267" cy="213" rx="11" ry="15" fill="#224E96"/>
+  <path d="M211 260c12 9 28 9 40 0" stroke="#224E96" stroke-width="5" stroke-linecap="round"/>
+  <path d="M138 341c39-25 69-35 92-35s55 10 92 35l45 230H93l45-230Z" fill="#FFF9F0"/>
+  <path d="m145 348 85 92 85-92-17 223H162l-17-223Z" fill="#C7E0FF"/>
+  <path d="M165 370c18 27 40 43 65 57 24-14 46-30 65-57" stroke="#6D9EDC" stroke-width="8"/>
+  <circle cx="230" cy="430" r="22" fill="#FFB26B"/>
+  <path d="M203 148c-33 17-48 40-59 71m171-71c34 17 48 40 59 71" stroke="#6D9EDC" stroke-width="12" stroke-linecap="round"/>
+  <text x="230" y="604" fill="#2865C7" text-anchor="middle" font-family="sans-serif" font-size="16" letter-spacing="3">ORIGINAL PLACEHOLDER</text>
+</svg>
