@@ -116,7 +116,9 @@ useHead({ title: '追番档案 · 明日川' })
         </div>
         <NuxtLink v-if="isOwner" class="more" to="/private?tab=anime"><PencilLine :size="16" />管理追番</NuxtLink>
       </div>
-      <img class="anime-scene" src="/art/anime-dusk.svg" alt="" width="360" height="162" />
+      <div class="anime-scene" aria-hidden="true">
+        <img src="/art/world/anime-manga.webp" alt="" width="874" height="1300" />
+      </div>
     </section>
     <div class="anime-top toolbar">
       <div class="mode">
@@ -190,9 +192,10 @@ useHead({ title: '追番档案 · 明日川' })
   </div>
 </template>
 <style scoped>
-.anime-banner { display: flex; align-items: center; position: relative; isolation: isolate; min-height: 178px; border-radius: 26px; background: linear-gradient(112deg,#e5f2ff 4%,#eaf2ff 43%,#f1ecff 65%,#ffe4d2); padding: 20px 34px 16px; border: 1px solid #dce9fa; }
-.anime-scene { width: 34%; height: auto; position: absolute; right: 4%; bottom: 4%; z-index: -1; }
-.banner-copy { width: 62%; }
+.anime-banner { display: grid; align-items: stretch; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(12px, 3vw, 28px); min-height: 244px; border: 2px solid #383245; border-radius: 5px; background: #fffaf4; padding: clamp(14px, 2.5vw, 24px); box-shadow: 6px 6px #e2d9ec; }
+.anime-scene { align-self: stretch; overflow: hidden; min-height: 196px; position: relative; border: 2px solid #383245; background: #ebe8e9; }
+.anime-scene img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: 50% 21%; }
+.banner-copy { min-width: 0; align-self: center; }
 h1,.stats,.stats button,.progress-notice { display: flex; align-items: center; }
 h1 { gap: 11px; font-size: clamp(26px,3.2vw,36px); line-height: 1.4; color: #193f78; }
 h1 svg { color: #3768ac; }
@@ -211,8 +214,8 @@ h1 svg { color: #3768ac; }
 .mode button[aria-pressed=true] { color: #2152aa; background: white; box-shadow: var(--shadow); }
 .anime-filter { justify-content: flex-start; }
 .anime-filter > .muted { margin-left: auto; }
-.show-list { padding: 0 22px; }
-.show + .show { border-top: 1px dashed #d2e2f4; }
+.show-list { padding: 0 22px; border-color: #cfc4db; border-radius: 5px; }
+.show + .show { border-top: 1px solid #e0d8e7; }
 .show-row { width: 100%; display: grid; grid-template-columns: 39px minmax(0,1fr) 85px 90px 22px; gap: 14px; min-height: 83px; padding: 15px 5px; align-items: center; text-align: left; }
 .show-row:hover .show-title,.show-row[aria-expanded=true] .show-title { color: var(--blue); }
 .show-row[aria-expanded=true] svg { transform: rotate(180deg); }
@@ -230,11 +233,10 @@ h1 svg { color: #3768ac; }
 .show-details p { white-space: pre-wrap; margin-top: 5px; }
 progress { accent-color: var(--blue); max-width: 100%; }
 @media(max-width:760px) {
-  .anime-banner { padding: 17px 18px 14px; min-height: 148px; border-radius: 20px; }
-  .anime-scene { top: 8px; right: 0; bottom: auto; width: min(40%, 205px); }
-  .banner-copy { width: 100%; }
-  .banner-copy h1 { max-width: 65%; gap: 7px; }
-  .banner-copy p { font-size: 14px; max-width: 62%; margin-block: 6px 10px; }
+  .anime-banner { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .anime-scene { min-height: 0; height: clamp(112px, 31vw, 190px); }
+  .banner-copy h1 { gap: 7px; }
+  .banner-copy p { font-size: 14px; margin-block: 6px 10px; }
   .stats { gap: 6px; }
   .stats button { padding-inline: 12px; }
   .anime-top,.anime-filter { margin-block: 16px; }

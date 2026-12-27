@@ -47,7 +47,7 @@ onBeforeUnmount(() => {
 html:has(.intro-splash:not(.fading)):not([data-entered]) { overflow: hidden; }
 .intro-splash {
   position: fixed; z-index: 45; inset: 0; display: grid; place-items: center; overflow: hidden;
-  background: linear-gradient(175deg,#a1d0f5 0%,#fff4e6 43%,#ffc99d 60%,#84add4 100%);
+  background: linear-gradient(175deg,#e7f5ffeb 6%,#fff1e4db 51%,#ffd5b173 80%), url('/art/world/river-evening.webp') center 50% / cover;
   transition: opacity .28s; animation: fallback-out .28s 3.8s forwards;
 }
 .fading, [data-entered] .intro-splash { opacity: 0; pointer-events: none; }
@@ -63,5 +63,8 @@ html:has(.intro-splash:not(.fading)):not([data-entered]) { overflow: hidden; }
 @keyframes dawn-light { from { transform: translateY(16%); opacity: .64 } to { transform: translateY(0); opacity: 1 } }
 @keyframes arrive { from { transform: translateY(18px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
 @keyframes fallback-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@media(max-width:760px) {
+  .intro-splash { background-image: linear-gradient(175deg,#e7f5ffeb 6%,#fff1e4db 51%,#ffd5b173 80%), url('/art/world/river-evening-mobile.webp'); }
+}
 @media(prefers-reduced-motion:reduce) { .intro-splash { display: none; } }
 </style>

@@ -200,7 +200,8 @@ class CharacterImage(models.Model):
 
     def url(self, variant="original"):
         if variant == "cutout" and self.cutout:
-            return f"/api/media/character-images/{self.pk}/?variant=cutout"
+            version = self.cutout.name.rsplit("/", 1)[-1].split(".")[0]
+            return f"/api/media/character-images/{self.pk}/?variant=cutout&v={version}"
         return self.public_url
 
 

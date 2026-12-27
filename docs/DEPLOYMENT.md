@@ -28,14 +28,14 @@
 ## 数据与服务顺序
 
 1. 为 PostgreSQL 创建专用账号和数据库，另行准备持久化媒体目录。
-2. 执行 `python server/manage.py migrate --noinput`。如果从本地带入已有内容，先将本地备份恢复到隔离位置，用源环境的 `dumpdata core --output core.json` 导出，再在空的目标业务库运行 `loaddata core.json`。使用备份中对应的媒体目录，并核对文章、附件、追番的行数。SQLite 备份用于恢复源环境，PostgreSQL 使用 JSON 转移业务数据。
+2. 执行 `python server/manage.py migrate --noinput`。如果从本地带入已有内容，先将本地备份恢复到隔离位置，用 `python -X utf8 server/manage.py dumpdata core --output core.json` 直接导出。用 UTF-8 严格解码并抽查包含已知中文标题的记录，再在空的目标业务库运行 `loaddata core.json`。上传备份对应的媒体，并核对记录数量与生产站中文正文。SQLite 备份用于恢复源环境，PostgreSQL 使用 JSON 转移业务数据。
 3. 在 `web/` 运行 `npm ci`、`npm run typecheck` 和 `npm run build`，然后运行部署前检查。
 4. 在目标库用 `python server/manage.py create_owner` 创建站长账号。用临时 HTTPS 域名先验收登录、退出、私密媒体、留言审核和站点首页。
 5. 上线后将 PostgreSQL 的 `pg_dump` 与媒体目录成对备份，定期恢复至独立数据库检查内容和媒体关联。
 
 ## 图片与状态
 
-站长工作台的「网站总览」可以查看磁盘剩余容量、媒体占用及数据库连通性。角色图库默认可以保存网络图片地址，上传和复制的图片放在 `MINGRI_MEDIA_ROOT` 下并压缩为 WebP。发布源码使用站内占位图和渐变背景，授权待核对的插画留在本地。
+站长工作台的「网站总览」可以查看磁盘剩余容量、媒体占用及数据库连通性。角色图库默认可以保存网络图片地址，上传和复制的图片放在 `MINGRI_MEDIA_ROOT` 下并压缩为 WebP。页面配图位于 `web/public/art/world/`，上传 Nuxt 构建时一并保留该目录。
 
 如需处理复杂背景，在应用虚拟环境中安装 `onnxruntime==1.23.2`，通过 `MINGRI_FOREGROUND_MODEL` 指向已放到服务器上的 U²-Net P ONNX 文件。权重需要从受信任的发布渠道按其许可单独准备。已有透明图和简单背景可以用基础处理流程。
 

@@ -24,7 +24,7 @@ const house: Character = {
   keepsake:'如果今天有件想记住的小事，可以写在明信片上。'
 }
 const guest: Character = {
-  ...house, id:0, name:'小栗帽', work:'赛马娘 Pretty Derby', avatar:'/placeholder-character.svg',
+  ...house, id:0, name:'小栗帽', work:'赛马娘 Pretty Derby', avatar:'/art/world/blog-character.webp',
   greeting:'一起去河边走走吗？', personal_note:'', keepsake:'', source_url:'https://zh.moegirl.org.cn/%E5%B0%8F%E6%A0%97%E5%B8%BD'
 }
 const shown = computed(() => {
@@ -41,7 +41,13 @@ useHead({title:'角色收藏馆 · 明日川'})
 </script>
 <template>
   <div class="wrap page compact-page">
-    <PageHeading title="角色收藏馆" :icon="Heart" description="选一张角色卡，读读简介，和喜欢的角色打声招呼。" tone="rose" action="/private?tab=characters" />
+    <div class="gallery-masthead">
+      <PageHeading title="角色收藏馆" :icon="Heart" description="选一张角色卡，读读简介，和喜欢的角色打声招呼。" tone="rose" action="/private?tab=characters" />
+      <div class="gallery-portraits" aria-hidden="true">
+        <img src="/art/world/character-silver.webp" alt="" width="900" height="1433" />
+        <img src="/art/world/character-blue.webp" alt="" width="1500" height="844" />
+      </div>
+    </div>
     <div class="toolbar">
       <label class="search"><Search :size="16" /><input v-model="query" type="search" maxlength="100" aria-label="搜索角色或作品" placeholder="搜索所有角色或作品" /></label>
       <div class="picks">
@@ -86,6 +92,16 @@ useHead({title:'角色收藏馆 · 明日川'})
   </div>
 </template>
 <style scoped>
+.gallery-masthead { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .64fr); align-items: center; gap: 14px; padding: 16px clamp(16px, 3vw, 30px); background: #fff6f9; border: 1px solid #edcfdd; border-radius: 23px; }
+.gallery-masthead .page-heading { margin: 0; }
+.gallery-portraits { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 10px; }
+.gallery-portraits img { width: 100%; height: clamp(90px, 15vw, 173px); object-fit: cover; object-position: 50% 22%; border: 4px solid #fff; box-shadow: 0 7px 13px #93597631; border-radius: 12px; transform: rotate(-4deg); }
+.gallery-portraits img + img { height: clamp(82px, 12vw, 144px); object-position: 53% 48%; transform: rotate(5deg); }
+@media(max-width:620px) {
+  .gallery-masthead { grid-template-columns: minmax(0,1fr); }
+  .gallery-portraits { width: min(100%, 240px); justify-self: end; }
+  .gallery-portraits img { height: 110px; }
+}
 .picks,.picks button,.details h2 { display: flex; align-items: center; gap: 9px; }
 .picks { flex-wrap: wrap; max-width: 100%; }
 .picks button { max-width: 100%; overflow-wrap: anywhere; }

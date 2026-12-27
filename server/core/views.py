@@ -481,7 +481,8 @@ class OwnerCharacters(OwnerVisibility):
     @action(detail=True, methods=["post", "delete"], url_path=r"images/(?P<image_pk>[0-9]+)")
     def gallery_image(self, request, pk=None, image_pk=None):
         if request.method == "POST":
-            return Response(CharacterImageSerializer(cutout_image(pk, image_pk)).data)
+            manual = request.FILES.get("cutout")
+            return Response(CharacterImageSerializer(cutout_image(pk, image_pk, manual)).data)
         with transaction.atomic():
             character = get_object_or_404(Character.objects.select_for_update(), pk=pk)
             check_record_version(character, request)

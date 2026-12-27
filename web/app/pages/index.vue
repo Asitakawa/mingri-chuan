@@ -38,12 +38,16 @@ useHead(() => ({ title: site.value.name + ' · ' + site.value.signature }))
             <NuxtLink class="btn glass" to="/timeline">最近动态<ArrowRight :size="17" /></NuxtLink>
           </div>
         </div>
-        <button class="welcome-guide" :class="{ 'default-guide': !guide?.guide }" type="button" :aria-label="'和' + (guide?.name || '明日川向导') + '打招呼'"
-                :aria-expanded="greeting" @click="greeting = !greeting" @keydown.esc="greeting = false">
-          <img :key="guide?.guide || 'placeholder-character'" :src="guide?.guide || '/placeholder-character.svg'" alt="" width="1100" height="997" fetchpriority="high"
-               @error.once="($event.currentTarget as HTMLImageElement).src = '/placeholder-character.svg'" />
+        <div class="welcome-art" :class="{ 'with-guide': guide?.guide }">
+          <img v-if="!guide?.guide" class="home-world-art" src="/art/world/home-summer.webp" alt="" width="700" height="1257" />
+          <button class="welcome-guide" type="button" :aria-label="guide?.name ? '和' + guide.name + '打个招呼' : '打个招呼'"
+                  :aria-expanded="greeting" @click="greeting = !greeting" @keydown.esc="greeting = false">
+            <img :key="guide?.guide || 'placeholder'" :src="guide?.guide || '/placeholder-character.svg'" alt=""
+                 @error.once="($event.currentTarget as HTMLImageElement).src = '/placeholder-character.svg'" />
+            <span v-if="!guide?.guide">打个招呼</span>
+          </button>
           <span v-if="greeting" class="welcome-quote" role="status">{{ guide?.greeting || '下午好！一起去河边走走吗？' }}</span>
-        </button>
+        </div>
       </div>
       <svg class="shore" aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none">
         <path fill="#fff" opacity=".49" d="M0 27Q190 66 390 38T800 38T1190 27T1440 37V80H0Z"/>
@@ -53,7 +57,7 @@ useHead(() => ({ title: site.value.name + ' · ' + site.value.signature }))
     <section id="routes" class="wrap home-section" aria-labelledby="routes-title">
       <div class="section-title">
         <h2 id="routes-title"><LayoutGrid :size="23" />网站总入口</h2>
-        <span class="annotation">Explore</span><i />
+        <i />
       </div>
       <div class="feature-grid">
         <FeatureCard v-for="(feature, index) in sections" :key="feature.to" v-bind="feature" :index="index" />
@@ -62,7 +66,7 @@ useHead(() => ({ title: site.value.name + ' · ' + site.value.signature }))
     <section class="wrap home-section latest" aria-labelledby="latest-title">
       <div class="section-title">
         <h2 id="latest-title"><Waves :size="25" />最近动态</h2>
-        <span class="annotation">Recent</span><i />
+        <i />
         <NuxtLink class="more" to="/timeline">查看全部<ArrowRight :size="16" /></NuxtLink>
       </div>
       <StoryList v-if="data?.results.length" :items="data.results" nested />

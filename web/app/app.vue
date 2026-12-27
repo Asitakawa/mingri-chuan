@@ -4,6 +4,7 @@ const { checkSession } = useOwner()
 const { data } = await useFetch<SiteInfo>('/api/site', { key: 'site', timeout: 4500, retry: 0 })
 const site = computed(() => data.value?.site || defaultSite)
 const welcome = ref(route.path === '/')
+const theme = computed(() => route.path.split('/')[1] || 'home')
 onMounted(() => {
   document.documentElement.dataset.interactive = 'yes'
   if (route.path !== '/private') checkSession().catch(() => {})
@@ -11,7 +12,7 @@ onMounted(() => {
 watch(() => route.path, () => { welcome.value = false })
 </script>
 <template>
-  <div class="site-shell">
+  <div class="site-shell" :class="'theme-' + theme">
     <NuxtRouteAnnouncer />
     <IntroSplash v-if="welcome" @complete="welcome = false" />
     <a href="#main" class="skip-link">跳到正文</a>

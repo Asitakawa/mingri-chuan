@@ -10,7 +10,7 @@ from django.utils import timezone
 from PIL import Image
 from rest_framework.test import APIClient
 
-from .models import AnimeEntry, Bookmark, Character, ContentItem, Postcard, TravelPlace
+from .models import AnimeEntry, Bookmark, Character, CharacterImage, ContentItem, Postcard, TravelPlace
 from .render import render_blocks
 
 
@@ -28,6 +28,15 @@ def transparent_photo():
             image.putpixel((x, y), (40, 120, 220, 255))
     image.save(out, "PNG")
     return SimpleUploadedFile("character.png", out.getvalue(), "image/png")
+
+def manual_cutout_photo():
+    out = BytesIO()
+    image = Image.new("RGBA", (64, 80), (0, 0, 0, 0))
+    for x in range(12, 52):
+        for y in range(8, 72):
+            image.putpixel((x, y), (220, 80, 120, 255))
+    image.save(out, "PNG")
+    return SimpleUploadedFile("manual-cutout.png", out.getvalue(), "image/png")
 
 
 @override_settings(PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"])
@@ -265,7 +274,7 @@ class PermissionTests(TestCase):
         self.assertEqual(set_guide.status_code, 200)
         public = self.guest.get("/api/characters/").json()["results"][0]
         self.assertTrue(public["avatar"].startswith("/api/media/character-images/"))
-        self.assertTrue(public["guide"].endswith("?variant=cutout"))
+        self.assertIn("?variant=cutout&v=", public["guide"])
         for image_url in (public["avatar"], public["guide"]):
             response = self.guest.get(image_url)
             self.assertEqual(response.status_code, 200)
@@ -274,6 +283,24 @@ class PermissionTests(TestCase):
         self.owner.patch(f"/api/owner/characters/{character['id']}/", {"is_public":False}, format="json")
         for image_url in (public["avatar"], public["guide"]):
             self.assertEqual(self.guest.get(image_url).status_code, 404)
+
+    def test_manual_transparent_cutout_can_replace_experimental_result(self):
+        character = self.owner.post("/api/owner/characters/", {"name":"手动看板"}, format="json").json()
+        url = f"/api/owner/characters/{character['id']}/images/"
+        uploaded = self.owner.post(url, {"image":transparent_photo()}, format="multipart").json()[0]
+        image_url = url + str(uploaded["id"]) + "/"
+        original = self.owner.post(image_url, format="json").json()["cutout_url"]
+        invalid = self.owner.post(image_url, {"cutout":photo()}, format="multipart")
+        self.assertEqual(invalid.status_code, 400)
+        response = self.owner.post(image_url, {"cutout":manual_cutout_photo()}, format="multipart")
+        self.assertEqual(response.status_code, 200, response.content)
+        replacement = response.json()["cutout_url"]
+        self.assertNotEqual(replacement, original)
+        stored = CharacterImage.objects.get(pk=uploaded["id"])
+        with stored.cutout.open("rb") as source, Image.open(source) as cutout:
+            self.assertEqual(cutout.size, (64, 80))
+            self.assertEqual(cutout.getpixel((32, 71))[3], 255)
+            self.assertEqual(cutout.getpixel((0, 79))[3], 0)
 
     def test_anime_validation_filters_and_duplicated_source(self):
         url = "/api/owner/anime/"

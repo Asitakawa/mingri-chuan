@@ -23,11 +23,12 @@ class ForegroundBusy(APIException):
     default_detail = "正在处理另一张图片，请稍后再试。"
 
 
-def decode(source):
+def decode(source, formats=FORMATS):
     try:
         with Image.open(source) as original:
-            if original.format not in FORMATS or original.width * original.height > MAX_PIXELS:
-                raise ValidationError({"detail": "请选择不超过 2000 万像素的 JPEG、PNG、WebP 或 GIF。"})
+            if original.format not in formats or original.width * original.height > MAX_PIXELS:
+                allowed = "PNG、WebP" if formats != FORMATS else "JPEG、PNG、WebP 或 GIF"
+                raise ValidationError({"detail": f"请选择不超过 2000 万像素的 {allowed}。"})
             photo = ImageOps.exif_transpose(original)
             return photo.convert("RGBA" if photo.has_transparency_data else "RGB")
     except (OSError, ValueError, Image.DecompressionBombError, UnidentifiedImageError):
@@ -49,6 +50,16 @@ def webp(photo, edge, budget):
 
 def gallery_image(source):
     return webp(decode(source), 1200, 280 * 1024)
+
+
+def manual_foreground(source):
+    if source.size > MAX_UPLOAD:
+        raise ValidationError({"detail": "透明看板图不能超过 8 MB。"})
+    photo = decode(source, {"PNG", "WEBP"}).convert("RGBA")
+    faint, solid = photo.getchannel("A").getextrema()
+    if faint != 0 or solid < 128:
+        raise ValidationError({"detail": "请上传带透明背景的 PNG 或 WebP，并保留可见的人物。"})
+    return webp(photo, 1400, 400 * 1024)
 
 
 @lru_cache(maxsize=1)

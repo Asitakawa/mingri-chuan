@@ -120,6 +120,23 @@ async function makeCutout(id: number) {
   catch (err) { problem.value = messageFrom(err) }
   finally { galleryBusy.value = false; emit('saving', false) }
 }
+async function uploadManualCutout(event: Event, id: number) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !record.value.id || galleryBusy.value) return
+  if (file.size > 8 * 1024 * 1024) { problem.value = '透明看板图不能超过 8 MB。'; input.value = ''; return }
+  galleryBusy.value = true; problem.value = ''; galleryNotice.value = ''
+  emit('saving', true)
+  try {
+    const form = new FormData()
+    form.set('cutout', file)
+    await change(`/api/owner/characters/${record.value.id}/images/${id}`, 'POST', form)
+    await loadGallery()
+    galleryNotice.value = '已保存透明图。'
+    if (id === record.value.guide_image) void refreshNuxtData('site')
+  } catch (err) { problem.value = messageFrom(err) }
+  finally { galleryBusy.value = false; input.value = ''; emit('saving', false) }
+}
 async function deleteGalleryImage(id: number) {
   if (!record.value.id || galleryBusy.value || props.dirty) {
     if (props.dirty) problem.value = '请先保存当前角色修改，再删除图片。'
@@ -270,7 +287,11 @@ async function attach() {
             <div class="gallery-actions">
               <button type="button" class="more" :disabled="galleryBusy || dirty || record.cover_image === image.id" @click="setGalleryImage(Number(image.id), 'cover')">设为封面</button>
               <button type="button" class="more" :disabled="galleryBusy || dirty || !image.cutout_url || record.guide_image === image.id" @click="setGalleryImage(Number(image.id), 'guide')">设为看板</button>
-              <button v-if="!image.cutout_url" type="button" class="more" :disabled="galleryBusy || dirty" @click="makeCutout(Number(image.id))">生成抠图</button>
+              <button v-if="!image.cutout_url" type="button" class="more" :disabled="galleryBusy" @click="makeCutout(Number(image.id))">试用自动抠图</button>
+              <label class="more manual-cutout" :class="{ disabled: galleryBusy }">
+                {{ image.cutout_url ? '替换透明图' : '上传透明看板图' }}
+                <input type="file" accept="image/png,image/webp" :disabled="galleryBusy" @change="uploadManualCutout($event, Number(image.id))" />
+              </label>
               <button type="button" class="more danger" :disabled="galleryBusy || dirty" @click="deleteGalleryImage(Number(image.id))">删除</button>
             </div>
           </figure>
@@ -357,6 +378,9 @@ summary svg { vertical-align: middle; }
 .gallery-grid figcaption { margin-block: 7px; overflow-wrap: anywhere; }
 .gallery-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .gallery-actions .danger { color: #a82c46; }
+.manual-cutout { position: relative; overflow: hidden; }
+.manual-cutout input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.manual-cutout:focus-within { outline: 2px solid var(--blue); outline-offset: 3px; }
 .remote-image { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; align-items: end; margin-top: 12px; }
 .remote-image .check { margin: 0; }
 @media(max-width:580px) { .remote-image { grid-template-columns: minmax(0,1fr); } }

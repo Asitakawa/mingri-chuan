@@ -1,17 +1,16 @@
 .panorama {
   position: relative; isolation: isolate; overflow: hidden;
-  background: radial-gradient(ellipse at 82% 30%, #fff2ce 0%, transparent 42%), linear-gradient(164deg, #aad4fa 5%, #f4e0e0 50%, #85b5dd 72%, #d4edff);
+  background: #e4eef6 url('/art/world/river-evening.webp') center 55% / cover no-repeat;
 }
 .panorama::before, .panorama::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: -1;
 }
 .panorama::before {
-  background: radial-gradient(circle at 56% 28%,#fffce7 0 21px,#fff3c9db 23px,#ffd09a94 68px,transparent 20%),
-    linear-gradient(175deg,#94b6ed45 0%,#ffccb281 19%,#ffac728c 40%,#ffc49436 63%,#579df023 100%);
+  background: linear-gradient(170deg, #ffc9a24d, transparent 50%, #82b2d75e);
 }
 .panorama::after {
-  background: linear-gradient(105deg,rgba(241,249,255,.99) 5%,rgba(236,247,255,.94) 23%,rgba(239,248,255,.77) 37%,rgba(239,248,255,.08) 62%,transparent 80%),
-    linear-gradient(0deg,#c2e9fb52,transparent 38%);
+  background: linear-gradient(98deg, #f1f8fff7 8%, #f1f8ffed 29%, #f1f8ffb8 46%, #f1f8ff22 71%),
+    linear-gradient(0deg,#d6eeff66,transparent 40%);
 }
 .water-reflections {
   position: absolute;
@@ -48,8 +47,8 @@
 @media(prefers-reduced-motion:reduce), (max-width:760px) {
   .water-reflections { display: none; }
 }
-.panorama-inner { position: relative; display: flex; align-items: center; min-height: clamp(478px,37vw,590px); padding-block: 45px 90px; }
-.welcome-copy { position: relative; z-index: 2; width: min(52%,530px); padding-left: 5px; }
+.panorama-inner { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .86fr); align-items: center; gap: clamp(12px, 4vw, 64px); min-height: clamp(480px,42vw,620px); padding-block: 34px 56px; }
+.welcome-copy { position: relative; min-width: 0; padding-left: 5px; }
 .paper-plane { width: 155px; margin-left: 195px; margin-bottom: -22px; color: #6097df; transform: rotate(-4deg); }
 .paper-plane svg { width: 100%; }
 .welcome-copy h1 { display: flex; align-items: baseline; flex-wrap: wrap; color: #164f9f; font-size: clamp(70px,7.1vw,108px); font-family: 'STXingkai','STKaiti','KaiTi','Noto Serif SC',serif; line-height: 1.23; letter-spacing: .03em; font-weight: 600; margin-left: -.065em; }
@@ -58,19 +57,14 @@
 .site-intro { color: #314c6e; font-size: 16px; max-width: 432px; line-height: 2; text-wrap: pretty; }
 .welcome-copy .actions { margin-top: 29px; gap: 16px; }
 .welcome-copy .btn { min-height: 48px; font-size: 15px; padding-inline: 24px; }
-.welcome-guide { position: absolute; bottom: -1%; right: -5%; width: min(53%, 660px); height: 98%; cursor: pointer; }
-.welcome-guide img { width: 100%; height: 100%; object-fit: contain; object-position: bottom right; filter: drop-shadow(-6px 3px 15px #2b396c25); }
-@media(min-width:761px) {
-  .welcome-guide.default-guide { right: min(-5%, calc((100% - 100vw) / 2 - 6px)); }
-  .welcome-guide.default-guide img { object-position: right bottom; }
-}
-@media(min-width:1620px) {
-  .welcome-guide.default-guide { right: -12%; }
-  .welcome-guide.default-guide img { mask-image: linear-gradient(to right,#000 87%,transparent 100%); }
-}
-.welcome-guide:focus-visible { outline-offset: -9px; }
-.welcome-quote { position: absolute; top: 21%; right: 77%; width: max-content; max-width: min(280px,42vw); padding: 13px 20px; font-size: 15px; color: #184580; font-weight: 600; border-radius: 20px 20px 4px 20px; background: #fffffff5; box-shadow: var(--floating); overflow-wrap: anywhere; }
-.shore { position: absolute; left: 0; bottom: -1px; width: 100%; height: clamp(40px,5vw,76px); pointer-events: none; }
+.welcome-art { position: relative; width: 100%; height: clamp(365px, 38vw, 500px); display: grid; place-items: center; }
+.home-world-art { width: min(80%, 326px); height: 91%; object-fit: cover; object-position: center 28%; border: 7px solid #fff; border-radius: 44% 44% 16px 16px; box-shadow: var(--floating); transform: rotate(5deg); }
+.welcome-guide { position: absolute; right: 3%; bottom: 1%; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 5px 14px 5px 5px; background: #fff; box-shadow: var(--floating); border-radius: 30px; color: #234a80; font-size: 14px; font-weight: 700; }
+.welcome-guide img { width: 36px; height: 36px; object-fit: contain; }
+.with-guide .welcome-guide { inset: 0; width: 100%; height: 100%; display: block; min-height: 0; padding: 0; border-radius: 12px; background: transparent; box-shadow: none; }
+.with-guide .welcome-guide img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; filter: drop-shadow(-5px 6px 18px #2b396c32); }
+.welcome-quote { position: absolute; z-index: 2; top: 8%; left: 0; width: max-content; max-width: min(265px, 85%); padding: 12px 16px; font-size: 14px; color: #184580; font-weight: 600; border-radius: 18px 18px 18px 4px; background: #fff; box-shadow: var(--floating); overflow-wrap: anywhere; pointer-events: none; }
+.shore { position: absolute; z-index: 1; left: 0; bottom: -1px; width: 100%; height: clamp(40px,5vw,76px); pointer-events: none; }
 .home-section { position: relative; padding-top: 24px; }
 .feature-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 17px; }
 .section-title { display: flex; gap: 13px; align-items: center; margin: 0 0 22px; }
@@ -105,26 +99,24 @@
   .feature-text strong { font-size: 17px; }
   .feature-text span { font-size: 12px; }
   .card-arrow { top: 10px; right: 10px; }
-  .welcome-guide { right: -6%; width: 55%; }
   .site-intro { font-size: 15px; }
 }
 @media(max-width:960px) {
-  .panorama-inner { min-height: 450px; padding-block: 34px 71px; }
+  .panorama-inner { min-height: 445px; padding-block: 30px 50px; }
   .feature-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .feature-card { gap: 18px; padding: 20px; min-height: 105px; }
   .feature-text span { font-size: 14px; }
-  .welcome-copy { width: 55%; }
   .welcome-copy h1 { font-size: 68px; }
   .welcome-copy .btn { padding-inline: 17px; font-size: 14px; }
   .welcome-copy .actions { gap: 10px; }
   .subtitle { font-size: 18px; }
-  .panorama::after { background: linear-gradient(100deg,#f0f8ffff,#f0f8ffde 36%,#eff8ff7d 55%,transparent 73%); }
+  .panorama::after { background: linear-gradient(100deg,#f0f8ffff,#f0f8ffed 33%,#eff8ffa3 56%,#eef8ff20 78%); }
 }
 @media(max-width:760px) {
-  .panorama::after { background: linear-gradient(172deg,#eff9ffff 2%,#eff9ffed 26%,#eef8ffc4 46%,#eff8ff26 73%); }
-  .panorama-inner { display: block; min-height: 556px; padding-block: 20px 0; }
-  .welcome-copy { width: 100%; max-width: 450px; z-index: 1; padding-left: 3px; pointer-events: none; }
-  .welcome-copy .btn { pointer-events: auto; }
+  .panorama { background-image: url('/art/world/river-evening-mobile.webp'); background-position: 62% bottom; }
+  .panorama::after { background: linear-gradient(175deg,#eff9ff 2%,#eff9fff0 34%,#eef8ff8a 60%,#eff8ff26 90%); }
+  .panorama-inner { grid-template-columns: minmax(0, 1fr); min-height: 0; gap: 13px; padding-block: 25px 36px; }
+  .welcome-copy { max-width: 490px; padding-left: 3px; }
   .paper-plane { width: 95px; margin-left: 135px; margin-bottom: -16px; }
   .welcome-copy h1 { font-size: clamp(51px,13vw,68px); }
   .welcome-copy h1 span { font-size: clamp(30px,7vw,37px); transform: translate(-2px,0) rotate(-8deg); }
@@ -132,8 +124,9 @@
   .site-intro { font-size: 14px; max-width: 380px; line-height: 1.82; }
   .welcome-copy .actions { margin-top: 18px; }
   .welcome-copy .btn { min-height: 44px; gap: 6px; padding-inline: 16px; }
-  .welcome-guide { width: min(87%,410px); height: 55%; right: -9%; }
-  .welcome-quote { top: 25%; right: 73%; font-size: 13px; padding: 10px; }
+  .welcome-art { height: clamp(220px, 67vw, 340px); width: min(100%, 440px); justify-self: end; }
+  .home-world-art { width: min(58%, 230px); height: 92%; border-width: 5px; }
+  .welcome-quote { top: 7%; left: 2%; font-size: 13px; padding: 9px 13px; }
   .home-section { padding-top: 14px; }
   .section-title { gap: 9px; margin-bottom: 14px; }
   .section-title h2 { font-size: 21px; gap: 8px; }

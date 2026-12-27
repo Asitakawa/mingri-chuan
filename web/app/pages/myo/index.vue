@@ -6,15 +6,20 @@ const groups = [
   { id: 'tools', name: '小工具', icon: Wrench, rooms: ['text', 'json', 'draw'] },
   { id: 'games', name: '小游戏', icon: Gamepad2, rooms: ['pairs', 'lights'] }
 ] as const
+const gameArt = { pairs: '/art/world/myo-panda.webp', lights: '/art/world/myo-expression.webp' } as const
 
 useHead({ title: '妙妙屋 · 明日川' })
 </script>
 
 <template>
   <div class="wrap page myo-index">
-    <PageHeading title="妙妙屋" tone="gold" :icon="WandSparkles" description="放学了，来河边的小屋坐坐吧。">
-      <img class="cottage" src="/art/myo-house.svg" width="360" height="156" alt="" />
-    </PageHeading>
+    <div class="workshop">
+      <PageHeading title="妙妙屋" tone="gold" :icon="WandSparkles" description="放学了，来河边的小屋坐坐吧。" />
+      <div class="workshop-art" aria-hidden="true">
+        <img class="cottage" src="/art/myo-house.svg" width="360" height="156" alt="" />
+        <img class="toy" src="/art/world/myo-toy.webp" width="850" height="938" alt="" />
+      </div>
+    </div>
     <section v-for="group in groups" :key="group.id" :aria-labelledby="group.id" class="group">
       <div class="section-title">
         <h2 :id="group.id"><component :is="group.icon" :size="23" aria-hidden="true" />{{ group.name }}</h2>
@@ -24,7 +29,8 @@ useHead({ title: '妙妙屋 · 明日川' })
         <NuxtLink v-for="key in group.rooms" :key="key" :to="'/myo/' + key"
                   class="room panel" :class="'tone-' + myoRooms[key].tone">
           <span class="feature-graphic" aria-hidden="true">
-            <component :is="myoRooms[key].icon" :size="30" :stroke-width="1.8" /><i /><i />
+            <img v-if="key === 'pairs' || key === 'lights'" :src="gameArt[key]" alt="" width="60" height="60" />
+            <template v-else><component :is="myoRooms[key].icon" :size="30" :stroke-width="1.8" /><i /><i /></template>
           </span>
           <div>
             <h3>{{ myoRooms[key].title }}</h3>
@@ -39,8 +45,12 @@ useHead({ title: '妙妙屋 · 明日川' })
 
 <style scoped>
 .myo-index { max-width: 1080px; padding-block: clamp(22px,3vw,40px) 65px; }
-.page-heading { margin-bottom: 24px; }
-.cottage { width: min(38%,360px); height: auto; margin-right: 1%; }
+.workshop { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 12px; margin-bottom: 30px; padding: clamp(15px,3vw,30px); border: 1px solid #e8cfab; border-radius: 27px 27px 15px 15px; background: radial-gradient(ellipse at 70% 95%,#e8efcd,transparent 65%), linear-gradient(130deg,#ffe6b7,#fff9e8); }
+.page-heading { margin-bottom: 0; }
+.workshop-art { display: flex; align-items: end; min-width: 0; gap: 7px; }
+.cottage { width: min(69%,340px); height: auto; }
+.toy { width: 27%; aspect-ratio: 1/1; height: auto; object-fit: cover; object-position: 50% 36%; border: 4px solid white; border-radius: 50%; transform: rotate(8deg); box-shadow: 0 5px 16px #7652232c; }
+.games .feature-graphic img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 3px solid white; }
 .group + .group { margin-top: 36px; }
 .section-title { margin-bottom: 15px; }
 .section-title h2 { font-size: 21px; }
@@ -77,12 +87,11 @@ useHead({ title: '妙妙屋 · 明日川' })
   .group + .group { margin-top: 24px; }
   .section-title { margin-bottom: 10px; }
   .section-title h2 { font-size: 19px; }
-  .page-heading { margin-bottom: 14px; }
-  .cottage { width: 32%; margin: 0; }
 }
 @media(max-width:460px) {
   .page-heading :deep(.page-icon) { display: none; }
-  .cottage { width: 38%; }
+  .workshop { grid-template-columns: minmax(0,1fr); }
+  .workshop-art { width: 74%; justify-self: end; margin-top: -8px; }
   .feature-graphic { width: 45px; height: 45px; }
   .room p { margin-top: 4px; }
   .room { padding: 14px; }

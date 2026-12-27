@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404
 from rest_framework import serializers
 from rest_framework.exceptions import ValidationError
 
-from .image_processing import MAX_UPLOAD, foreground, gallery_image
+from .image_processing import MAX_UPLOAD, foreground, gallery_image, manual_foreground
 from .models import Character, CharacterImage
 
 MAX_IMAGES = 40
@@ -132,11 +132,13 @@ class SetGalleryImage(serializers.Serializer):
     target = serializers.ChoiceField(choices=["cover", "guide"])
 
 
-def cutout_image(character_id, image_id):
+def cutout_image(character_id, image_id, manual=None):
     image = get_object_or_404(CharacterImage, character_id=character_id, pk=image_id)
-    if image.cutout:
+    if image.cutout and manual is None:
         return image
-    if image.file:
+    if manual is not None:
+        cutout = manual_foreground(manual)
+    elif image.file:
         with image.file.open("rb") as source:
             cutout = foreground(source)
     elif remote_kind(image.source_url) == "moe":
@@ -145,7 +147,8 @@ def cutout_image(character_id, image_id):
         raise ValidationError({"detail": "请上传这张图片的本地文件，再生成透明看板图。"})
     with transaction.atomic():
         image = get_object_or_404(CharacterImage.objects.select_for_update(), character_id=character_id, pk=image_id)
-        if not image.cutout:
+        if manual is not None or not image.cutout:
+            previous = image.cutout
             image.cutout = cutout
             image.cutout_size = cutout.size
             try:
@@ -154,6 +157,8 @@ def cutout_image(character_id, image_id):
                 if image.cutout._committed:
                     image.cutout.storage.delete(image.cutout.name)
                 raise
+            if previous:
+                transaction.on_commit(lambda: previous.storage.delete(previous.name), robust=True)
     return image
 
 

@@ -27,6 +27,21 @@
 html { scroll-behavior: smooth; scroll-padding-top: 22px; }
 body, h1, h2, h3, h4, p, figure, blockquote { margin: 0; }
 body { background: radial-gradient(ellipse 80% 450px at 4% 8%, #e6f4ff, transparent), var(--paper); }
+.site-shell.theme-journal { --module-paper: #fff7ef; }
+.site-shell.theme-blog, .site-shell.theme-read { --module-paper: #f7f8fc; }
+.site-shell.theme-anime { --module-paper: #f5f1f7; }
+.site-shell.theme-myo { --module-paper: #fff6e8; }
+.site-shell.theme-characters { --module-paper: #fff3f7; }
+.site-shell.theme-map { --module-paper: #f0faf4; }
+.site-shell.theme-post-office { --module-paper: #fff8ee; }
+.site-shell.theme-links { --module-paper: #f5f9ee; }
+.site-shell main { background-color: var(--module-paper, transparent); }
+.site-shell.theme-journal main { background-image: radial-gradient(circle at 10% 6%, #ffe0c8 0 90px, transparent 220px); }
+.site-shell.theme-blog main { background-image: linear-gradient(110deg, #f5f6fb, transparent 38%); }
+.site-shell.theme-anime main { background-image: repeating-linear-gradient(0deg, transparent 0 42px, #e7dff055 43px 44px); }
+.site-shell.theme-myo main { background-image: radial-gradient(circle at 90% 8%, #ffe4a8 0 70px, transparent 180px); }
+.site-shell.theme-characters main { background-image: radial-gradient(circle at 8% 8%, #ffdbe7 0 70px, transparent 190px); }
+.site-shell.theme-map main { background-image: radial-gradient(circle at 85% 12%, #caefdc 0 70px, transparent 190px); }
 ::selection { color: #142f65; background: #c8e5ff; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; color: inherit; }
