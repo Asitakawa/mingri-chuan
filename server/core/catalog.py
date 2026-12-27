@@ -2,11 +2,14 @@
 from datetime import date
 from hashlib import sha256
 from html.parser import HTMLParser
+import json
+from pathlib import Path
 from unicodedata import normalize
 from urllib.parse import quote, urlsplit
 import re
 
 import httpx
+from django.conf import settings
 from django.core.cache import cache
 from django.utils.decorators import method_decorator
 from django.views.decorators.cache import never_cache
@@ -77,28 +80,36 @@ def dataset_items():
     cached = cache.get("catalog:bangumi-data")
     if cached is not None:
         return cached
-    items = None
-    for url in (BGM_DATA, BGM_DATA_FALLBACK):
-        try:
-            response = httpx.get(url, headers=HEADER, timeout=10, follow_redirects=False)
-            response.raise_for_status()
-            payload = response.json()
-            candidate = payload.get("items") if isinstance(payload, dict) else None
-            if isinstance(candidate, list):
-                items = candidate
-                break
-        except (httpx.HTTPError, ValueError):
-            continue
-    if items is None:
-        raise Unavailable() from None
     result = []
-    for item in items:
+    for item in load_dataset():
         if isinstance(item, dict) and item.get("type") in {"tv", "web", "movie", "ova", "oad"}:
             row = dataset_fields(item)
             if row:
                 result.append(row)
     cache.set("catalog:bangumi-data", result, 6 * 3600)
     return result
+
+
+def load_dataset():
+    configured = settings.MINGRI_BANGUMI_DATA_FILE
+    if configured:
+        try:
+            with Path(configured).open(encoding="utf-8") as stream:
+                items = json.load(stream).get("items")
+            if isinstance(items, list) and items:
+                return items
+        except (OSError, ValueError, AttributeError):
+            pass
+    for url in (BGM_DATA, BGM_DATA_FALLBACK):
+        try:
+            response = httpx.get(url, headers=HEADER, timeout=7, follow_redirects=False)
+            response.raise_for_status()
+            items = response.json().get("items")
+            if isinstance(items, list) and items:
+                return items
+        except (httpx.HTTPError, ValueError, AttributeError):
+            continue
+    raise Unavailable()
 
 
 def dataset_fields(item):
@@ -160,14 +171,21 @@ def alternative_cover(mal_id):
     if not re.fullmatch(r"[1-9][0-9]{0,9}", mal_id):
         return ""
     try:
-        response = httpx.get("https://myanimelist.net/anime/" + mal_id, timeout=4,
-                             follow_redirects=False, headers=HEADER)
-        response.raise_for_status()
-        metadata = CoverMetadata()
-        metadata.feed(response.text[:350000])
-        cover = image_url(metadata.cover, {"cdn.myanimelist.net", "images.cdn.myanimelist.net"})
-        if cover:
-            return cover
+        with httpx.stream("GET", "https://myanimelist.net/anime/" + mal_id, timeout=4,
+                          follow_redirects=False, headers=HEADER) as response:
+            response.raise_for_status()
+            metadata = CoverMetadata()
+            size = 0
+            for chunk in response.iter_text():
+                metadata.feed(chunk)
+                if metadata.cover:
+                    cover = image_url(metadata.cover, {"cdn.myanimelist.net", "images.cdn.myanimelist.net"})
+                    if cover:
+                        return cover
+                    break
+                size += len(chunk)
+                if size >= 350000:
+                    break
     except (httpx.HTTPError, ValueError):
         pass
     try:

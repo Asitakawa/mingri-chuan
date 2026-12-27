@@ -1,4 +1,9 @@
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
+
+import httpx
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -9,6 +14,28 @@ from .models import Character, AnimeEntry
 class CatalogLookupTests(TestCase):
     def setUp(self):
         cache.clear()
+
+    @patch('core.catalog.alternative_cover', return_value='https://cdn.myanimelist.net/cover.jpg')
+    @patch('core.catalog.httpx.post', side_effect=httpx.ConnectError('offline', request=httpx.Request('POST', 'https://api.bgm.tv')))
+    def test_offline_dataset_supplies_search_and_exact_cover(self, post, cover):
+        dataset = {"items": [{"type": "tv", "title": "Blue River", "sites": [
+            {"site": "bangumi", "id": "73"}, {"site": "mal", "id": "45"},
+        ]}]}
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "bangumi-data.json"
+            path.write_text(json.dumps(dataset), encoding="utf-8")
+            with self.settings(MINGRI_BANGUMI_DATA_FILE=str(path)):
+                client = APIClient()
+                client.force_authenticate(user=get_user_model().objects.create_superuser('offline-owner'))
+                url = '/api/owner/anime/lookup/'
+                results = client.post(url, {"title": "Blue River", "mode": "search"}, format='json')
+                self.assertEqual(results.status_code, 200)
+                self.assertEqual(results.json()['results'][0]['source_id'], '73')
+                result = client.post(url, {"title": "73"}, format='json')
+                self.assertEqual(result.status_code, 200)
+                self.assertEqual(result.json()['cover_url'], cover.return_value)
+        post.assert_called_once()
+        cover.assert_called_once_with('45')
 
     def test_search_before_pagination_and_hide_nonpublic_characters(self):
         client = APIClient()

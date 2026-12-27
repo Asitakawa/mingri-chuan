@@ -6,9 +6,9 @@
 
 - python manage.py check
 - python manage.py test core
-- 51 项通过
+- 52 项通过
 - `scripts/test_*.py` 7 项通过，包含局域网地址校验和运行中构建快照隔离
-- scripts/validate_postgres.py --production 在隔离 PostgreSQL 17.12 上通过迁移、51 项后端测试、两遍导入、生产配置及 Django Secure Cookie 和私密 API 检查
+- scripts/validate_postgres.py --production 在隔离 PostgreSQL 17.12 上通过迁移、52 项后端测试、两遍导入、生产配置及 Django Secure Cookie 和私密 API 检查
 
 ## 前端
 

@@ -12,7 +12,7 @@
 
 ## 当前阶段
 
-明日川的本地版本和生产配置检查已完成。新工程位于 `mingri-chuan/`，正式部署等待目标主机和素材授权，域名已确定为 myworld.asitakawa.top。
+明日川的本地版本和生产配置检查已完成。新工程位于 `mingri-chuan/`，已部署到 myworld.asitakawa.top，公开素材授权仍待核验。
 
 已完成旧站只读审计、安全副本导入和新站基础工程。旧仓库原有修改仍保持不变。新站 Django API、Nuxt 页面、蓝色温馨首页、开场动画、核心模块页面和本地媒体访问已通过本轮检查。
 
@@ -241,8 +241,16 @@
 
 - 新站独立仓库目标为 https://github.com/Asitakawa/mingri-chuan.git。本地工程在本目录初始化为 main 分支后提交。
 - 角色图库支持多张逐张上传、压缩 WebP、萌娘百科图片预览加入、HTTPS 网络图片地址、可选受支持来源副本、透明抠图、封面/首页看板选择和删除。图库媒体 URL 保留末尾斜杠，公开媒体仍由权限路由提供。
-- 本次提交前验证包括 Django 51 项测试、7 项脚本测试、Nuxt 类型检查及生产构建。Node 24.24.0 和项目 Python 3.13 是验证环境。
-- myworld.asitakawa.top 的服务器上线仍等待 SSH 连接方式，未部署。
+- 本次提交前验证包括 Django 52 项测试、7 项脚本测试、Nuxt 类型检查及生产构建。Node 24.24.0 和项目 Python 3.13 是验证环境。
+- myworld.asitakawa.top 的服务器部署已完成，SSH 部署密钥没有写入项目。
+
+## 2026-12-27 服务器部署
+
+- 已使用交接包中的部署密钥登录 `root@175.178.242.37`，密钥文件没有写入仓库。
+- `myworld.asitakawa.top` 已上线。OpenCloudOS 9.6 上运行独立 PostgreSQL、Django Gunicorn 和 Nuxt Node 服务。Nginx 只新增明日川子域名配置，`www.asitakawa.top` 仍返回 200。
+- 已导入 9 条内容、18 条追番、1 个附件、原有站长账号和媒体文件。访客私密权限、站长状态面板、公开正文图片和 1440/390 像素浏览器验收通过。
+- 已安装 U²-Net P 模型并通过服务器推理检查。每日数据库与媒体备份已启用，初始备份已验证。
+- 服务器官方 Bangumi API 连接失败，已加入 bangumi-data CDN 回退和 MyAnimeList 封面匹配。萌娘百科服务器查询正常。Bangumi 真实账号授权和写回仍关闭。
 
 ## 本轮验收
 
@@ -250,4 +258,4 @@
 - `scripts/validate_postgres.py --production` 通过 PostgreSQL 17.12 迁移、51 项测试、生产安全检查和两遍只读导入。测试实例已停止。
 - 实测 CLANNAD 匹配 Bangumi 51，并取得匹配作品的 MyAnimeList 封面地址。萌娘百科「小栗帽」返回 22 项候选图片。Bangumi 真实账号写回和部署目标网络待验收。
 - 站长工作台可查看磁盘、媒体与数据库摘要。备份校验包含角色图片及透明图，并可验证旧格式的备份。
-- GitHub 版首页采用占位图和暖色渐变，授权待确认的预览插画保存在本地。复杂背景抠图使用可选模型，正式域名为 `myworld.asitakawa.top`，上线等待目标服务器访问方式。
+- GitHub 版首页采用占位图和暖色渐变，授权待确认的预览插画保存在本地。复杂背景抠图使用可选模型，正式域名为 `myworld.asitakawa.top`，服务器已上线。

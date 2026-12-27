@@ -40,3 +40,11 @@
 如需处理复杂背景，在应用虚拟环境中安装 `onnxruntime==1.23.2`，通过 `MINGRI_FOREGROUND_MODEL` 指向已放到服务器上的 U²-Net P ONNX 文件。权重需要从受信任的发布渠道按其许可单独准备。已有透明图和简单背景可以用基础处理流程。
 
 发布前需要配置目标主机和 HTTPS 证书，并核验上线素材的授权。
+
+## 当前服务器
+
+`myworld.asitakawa.top` 已部署在 OpenCloudOS 9.6。服务目录为 `/srv/mingri-chuan`，Django 监听回环 `127.0.0.1:8000`，Nuxt 监听回环 `127.0.0.1:3210`，PostgreSQL 只监听回环和独立 Unix socket。Nginx 只新增 `myworld.asitakawa.top` 站点配置，现有 `www.asitakawa.top` 配置未改动。
+
+生产服务由 `mingri-postgres.service`、`mingri-api.service`、`mingri-web.service` 管理。每日 03:40 由 `mingri-backup.timer` 备份 PostgreSQL 和媒体目录，服务器保留 14 天备份。证书由服务器现有 Certbot 定时续期机制管理。
+
+Bangumi 数据目录使用服务器本地的 bangumi-data JSON 快照，官方 API 不可达时仍可完成作品名搜索和封面匹配。真实 Bangumi 账号授权仍未配置，写回保持关闭。

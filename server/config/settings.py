@@ -75,6 +75,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 MEDIA_URL = "/protected-media/"
 MEDIA_ROOT = Path(os.environ.get("MINGRI_MEDIA_ROOT", LOCAL / "media"))
 MINGRI_FOREGROUND_MODEL = Path(os.environ.get("MINGRI_FOREGROUND_MODEL", LOCAL / "models/u2netp.onnx"))
+MINGRI_BANGUMI_DATA_FILE = os.environ.get("MINGRI_BANGUMI_DATA_FILE", "").strip()
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 SESSION_COOKIE_NAME = "mingri_session"
 AUTHENTICATION_BACKENDS = ["core.permissions.OwnerBackend"]
