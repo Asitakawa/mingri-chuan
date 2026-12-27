@@ -22,6 +22,7 @@ MOE = "https://zh.moegirl.org.cn"
 BGM = "https://api.bgm.tv/v0/subjects/"
 BGM_SEARCH = "https://api.bgm.tv/v0/search/subjects"
 BGM_DATA = "https://raw.githubusercontent.com/bangumi-data/bangumi-data/master/dist/data.json"
+BGM_DATA_FALLBACK = "https://cdn.jsdelivr.net/npm/bangumi-data@latest/dist/data.json"
 BGM_DOWN = "catalog:bgm-down"
 
 
@@ -76,14 +77,19 @@ def dataset_items():
     cached = cache.get("catalog:bangumi-data")
     if cached is not None:
         return cached
-    try:
-        response = httpx.get(BGM_DATA, headers=HEADER, timeout=7, follow_redirects=False)
-        response.raise_for_status()
-        payload = response.json()
-        items = payload.get("items") if isinstance(payload, dict) else None
-        if not isinstance(items, list):
-            raise ValueError
-    except (httpx.HTTPError, ValueError):
+    items = None
+    for url in (BGM_DATA, BGM_DATA_FALLBACK):
+        try:
+            response = httpx.get(url, headers=HEADER, timeout=10, follow_redirects=False)
+            response.raise_for_status()
+            payload = response.json()
+            candidate = payload.get("items") if isinstance(payload, dict) else None
+            if isinstance(candidate, list):
+                items = candidate
+                break
+        except (httpx.HTTPError, ValueError):
+            continue
+    if items is None:
         raise Unavailable() from None
     result = []
     for item in items:
@@ -159,8 +165,19 @@ def alternative_cover(mal_id):
         response.raise_for_status()
         metadata = CoverMetadata()
         metadata.feed(response.text[:350000])
-        return image_url(metadata.cover, {"cdn.myanimelist.net"})
+        cover = image_url(metadata.cover, {"cdn.myanimelist.net", "images.cdn.myanimelist.net"})
+        if cover:
+            return cover
     except (httpx.HTTPError, ValueError):
+        pass
+    try:
+        response = httpx.get("https://api.jikan.moe/v4/anime/" + mal_id, timeout=5,
+                             follow_redirects=False, headers=HEADER)
+        response.raise_for_status()
+        payload = response.json()
+        cover = ((payload.get("data") or {}).get("images") or {}).get("jpg", {}).get("image_url", "")
+        return image_url(cover, {"cdn.myanimelist.net", "images.cdn.myanimelist.net"})
+    except (httpx.HTTPError, ValueError, AttributeError):
         return ""
 
 
