@@ -481,8 +481,15 @@ class OwnerCharacters(OwnerVisibility):
     @action(detail=True, methods=["post", "delete"], url_path=r"images/(?P<image_pk>[0-9]+)")
     def gallery_image(self, request, pk=None, image_pk=None):
         if request.method == "POST":
+            if request.data.get("preview") is True:
+                result = cutout_image(pk, image_pk, preview=True)
+                response = FileResponse(result, content_type="image/webp")
+                response["Cache-Control"] = "private, no-store"
+                return response
             manual = request.FILES.get("cutout")
-            return Response(CharacterImageSerializer(cutout_image(pk, image_pk, manual)).data)
+            expected = request.data.get("expected_cutout") if manual is not None else None
+            result = cutout_image(pk, image_pk, manual, expected_cutout=expected)
+            return Response(CharacterImageSerializer(result).data)
         with transaction.atomic():
             character = get_object_or_404(Character.objects.select_for_update(), pk=pk)
             check_record_version(character, request)

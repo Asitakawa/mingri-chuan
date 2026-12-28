@@ -1,5 +1,4 @@
 """Bounded WebP encoding and foreground extraction for the owner image library."""
-from collections import deque
 from functools import lru_cache
 from io import BytesIO
 import logging
@@ -8,7 +7,7 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.core.files.base import ContentFile
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps, UnidentifiedImageError
 from rest_framework.exceptions import APIException, ValidationError
 
 MAX_UPLOAD = 8 * 1024 * 1024
@@ -74,60 +73,91 @@ def model_session(path):
         options.inter_op_num_threads = 1
         return ort.InferenceSession(str(path), sess_options=options, providers=["CPUExecutionProvider"])
     except Exception:
-        log.warning("Foreground model could not load. Using simple background removal.")
+        log.warning("Foreground model could not load.")
         return None
+
+
+def box_mean(values, radius):
+    import numpy as np
+
+    size = radius * 2 + 1
+    padded = np.pad(values, radius, mode="edge")
+    integral = np.pad(padded, ((1, 0), (1, 0))).cumsum(axis=0).cumsum(axis=1)
+    return (integral[size:, size:] - integral[:-size, size:]
+            - integral[size:, :-size] + integral[:-size, :-size]) / size**2
+
+
+def refine_model_edges(photo, prediction):
+    """Follow image edges at a finer scale than the model's mask."""
+    import numpy as np
+
+    grayscale = photo.convert("L")
+    grayscale.thumbnail((768, 768), Image.Resampling.BILINEAR)
+    guide = np.asarray(grayscale, dtype=np.float64) / 255
+    matte = np.asarray(prediction.resize(grayscale.size, Image.Resampling.BILINEAR), dtype=np.float64) / 255
+    radius = max(2, round(max(grayscale.size) / 128))
+    guide_mean = box_mean(guide, radius)
+    matte_mean = box_mean(matte, radius)
+    covariance = box_mean(guide * matte, radius) - guide_mean * matte_mean
+    variance = box_mean(guide * guide, radius) - guide_mean**2
+    slope = covariance / (variance + .0025)
+    offset = matte_mean - slope * guide_mean
+    refined = box_mean(slope, radius) * guide + box_mean(offset, radius)
+    # Use the local correction near the boundary and retain confident source predictions.
+    refined = np.where((matte < .05) | (matte > .95), matte, refined)
+    alpha = np.clip((refined - .12) / .72, 0, 1)
+    return Image.fromarray(np.uint8(alpha * 255)).resize(photo.size, Image.Resampling.BILINEAR)
 
 
 def ai_mask(photo, session):
     import numpy as np
 
-    rgb = photo.convert("RGB").resize((320, 320), Image.Resampling.BILINEAR)
+    rgb = photo.convert("RGB")
+    rgb.thumbnail((320, 320), Image.Resampling.BILINEAR)
+    left, top = (320 - rgb.width) // 2, (320 - rgb.height) // 2
     pixels = np.asarray(rgb, dtype=np.float32) / 255
+    pixels = np.pad(pixels, ((top, 320 - rgb.height - top), (left, 320 - rgb.width - left), (0, 0)), mode="edge")
     pixels = (pixels - np.array([.485, .456, .406], dtype=np.float32)) / np.array([.229, .224, .225], dtype=np.float32)
     name = session.get_inputs()[0].name
     output = session.run([session.get_outputs()[0].name], {name: pixels.transpose(2, 0, 1)[None, ...]})[0][0, 0]
+    output = output[top:top + rgb.height, left:left + rgb.width]
     if not np.isfinite(output).all() or float(np.max(output) - np.min(output)) < .05:
         return None
-    mask = np.clip((output - .13) / .80, 0, 1)
-    return Image.fromarray(np.uint8(mask * 255)).resize(photo.size, Image.Resampling.LANCZOS)
+    prediction = Image.fromarray(np.uint8(np.clip(output, 0, 1) * 255))
+    return refine_model_edges(photo, prediction)
 
 
 def simple_mask(photo):
-    """Remove a nearly uniform border, leaving complex scenery to the model."""
-    width, height = photo.size
-    samples = photo.convert("RGB").resize((min(width, 320), min(height, 320)), Image.Resampling.BILINEAR)
-    w, h = samples.size
-    if min(w, h) < 8:
+    """Remove nearly solid backgrounds connected to the outside of the image."""
+    rgb = photo.convert("RGB")
+    width, height = rgb.size
+    if min(width, height) < 8:
         return None
-    rgb = list(samples.getdata())
-    edges = list(dict.fromkeys([*range(w), *range((h-1)*w, h*w), *(y*w for y in range(h)), *(y*w+w-1 for y in range(h))]))
-    background = tuple(sorted(rgb[i][channel] for i in edges)[len(edges)//2] for channel in range(3))
-
-    def similar(index):
-        return sum((a-b)**2 for a,b in zip(rgb[index], background)) < 38**2
-
-    near_edge = [index for index in edges if similar(index)]
-    if len(near_edge) < .74 * len(edges):
+    sides = ((0, 0, width, 1), (0, height - 1, width, height),
+             (0, 0, 1, height), (width - 1, 0, width, height))
+    edges = [pixel for side in sides for pixel in rgb.crop(side).get_flattened_data()]
+    background = tuple(sorted(channel)[len(edges) // 2] for channel in zip(*edges))
+    red, green, blue = ImageChops.difference(rgb, Image.new("RGB", rgb.size, background)).split()
+    distance = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    threshold = 16
+    edge_matches = sum(sum(distance.crop(side).histogram()[:threshold + 1]) for side in sides)
+    if edge_matches < .72 * len(edges):
         return None
+    candidates = ImageOps.expand(distance.point(lambda value: 255 if value <= threshold else 0), border=1, fill=255)
+    ImageDraw.floodfill(candidates, (0, 0), 128)
+    alpha = candidates.crop((1, 1, width + 1, height + 1)).point(lambda value: 0 if value == 128 else 255)
+    # Soften only the two-pixel fringe. Matching colors inside the figure stay opaque.
+    fringe = ImageChops.subtract(alpha, alpha.filter(ImageFilter.MinFilter(5)))
+    edge_alpha = distance.point(lambda value: max(0, min(255, (value - threshold) * 255 // 24)))
+    return Image.composite(edge_alpha, alpha, fringe)
 
-    alpha = bytearray([255]) * (w*h)
-    queue = deque(near_edge)
-    while queue:
-        i = queue.popleft()
-        if not alpha[i] or not similar(i):
-            continue
-        alpha[i] = 0
-        x, y = i % w, i // w
-        if x:
-            queue.append(i-1)
-        if x+1 < w:
-            queue.append(i+1)
-        if y:
-            queue.append(i-w)
-        if y+1 < h:
-            queue.append(i+w)
 
-    return Image.frombytes("L", (w, h), bytes(alpha)).resize(photo.size, Image.Resampling.BILINEAR)
+def usable_alpha(alpha):
+    if alpha is None:
+        return False
+    histogram = alpha.histogram()
+    pixels = alpha.width * alpha.height
+    return histogram[0] > 0 and sum(histogram[:20]) >= .02 * pixels and sum(histogram[150:]) >= .01 * pixels
 
 
 def foreground(source):
@@ -139,22 +169,21 @@ def foreground(source):
         photo = photo.convert("RGBA")
         alpha = photo.getchannel("A")
         if alpha.getextrema() == (255, 255):
-            session = model_session(settings.MINGRI_FOREGROUND_MODEL)
-            try:
-                alpha = ai_mask(photo, session) if session is not None else None
-            except Exception:
-                log.warning("Foreground model could not process an image.")
-                alpha = None
-            if alpha is None:
-                alpha = simple_mask(photo)
-        if alpha is None:
+            alpha = simple_mask(photo)
+            if not usable_alpha(alpha):
+                session = model_session(settings.MINGRI_FOREGROUND_MODEL)
+                try:
+                    alpha = ai_mask(photo, session) if session is not None else None
+                except Exception:
+                    log.warning("Foreground model could not process an image.")
+                    alpha = None
+        if not usable_alpha(alpha):
             raise ValidationError({"detail": "背景较复杂，无法可靠抠图。请上传透明 PNG 或 WebP 作为看板图。"})
-        histogram = alpha.histogram()
-        pixels = photo.width * photo.height
-        if sum(histogram[:20]) < .03 * pixels or sum(histogram[150:]) < .03 * pixels:
-            raise ValidationError({"detail": "没有识别到清晰的人物轮廓。可改用已有透明背景的图片。"})
-        photo.putalpha(alpha.point(lambda value: 0 if value < 10 else value))
-        bounds = photo.getbbox()
-        return webp(photo.crop(bounds), 1150, 330 * 1024)
+        photo.putalpha(alpha)
+        left, top, right, bottom = alpha.getbbox()
+        margin = max(2, round(max(right - left, bottom - top) * .01))
+        bounds = (max(0, left - margin), max(0, top - margin),
+                  min(photo.width, right + margin), min(photo.height, bottom + margin))
+        return webp(photo.crop(bounds), 1400, 400 * 1024)
     finally:
         SLOT.release()

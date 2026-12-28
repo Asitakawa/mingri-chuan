@@ -11,6 +11,47 @@ async function save(page: Page) {
   await page.getByRole('button', { name:'保存', exact:true }).click()
   await expect(page.getByText('已保存',{exact:true})).toBeVisible()
 }
+test('owner can compare, discard, and save a regenerated character cutout on mobile', async ({page}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await signIn(page, 'characters')
+  await page.getByLabel('角色名', {exact:true}).fill('抠图验收')
+  await save(page)
+
+  const dataURL = await page.evaluate(() => {
+    const canvas = document.createElement('canvas')
+    canvas.width = 180
+    canvas.height = 240
+    const context = canvas.getContext('2d')!
+    context.fillStyle = 'white'
+    context.fillRect(0, 0, 180, 240)
+    context.fillStyle = '#29436b'
+    context.fillRect(54, 38, 72, 160)
+    context.fillRect(54, 190, 24, 50)
+    context.fillRect(102, 190, 24, 50)
+    return canvas.toDataURL('image/png')
+  })
+  await page.getByLabel('添加多张图片').setInputFiles({
+    name: 'portrait.png', mimeType: 'image/png', buffer: Buffer.from(dataURL.split(',')[1]!, 'base64')
+  })
+  await page.getByRole('button', {name:'自动抠图',exact:true}).click()
+  const preview = page.getByRole('region', {name:'自动抠图预览'})
+  const candidate = preview.locator('img[src^="blob:"]')
+  await expect(candidate).toBeVisible()
+  await expect.poll(() => candidate.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await expect(page.getByRole('button', {name:'设为看板'})).toBeDisabled()
+  await page.getByRole('button', {name:'保存这张透明图'}).click()
+  await expect(page.getByRole('button', {name:'设为看板'})).toBeEnabled()
+  const storedImage = page.getByAltText('portrait.png')
+  const storedURL = await storedImage.getAttribute('src')
+  expect(storedURL).toContain('variant=cutout')
+
+  await page.getByRole('button', {name:'重新抠图'}).click()
+  await expect(preview.getByText('当前透明图')).toBeVisible()
+  await page.getByRole('button', {name:'取消预览'}).click()
+  await expect(preview).toHaveCount(0)
+  await expect(storedImage).toHaveAttribute('src', storedURL!)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
 test('owner can publish, restrict and sign out', async ({ page, browser, baseURL }) => {
   await signIn(page, 'content')
   await page.getByLabel('标题',{exact:true}).fill('浏览器写下的手记')

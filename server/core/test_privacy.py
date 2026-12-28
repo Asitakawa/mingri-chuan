@@ -290,13 +290,24 @@ class PermissionTests(TestCase):
         uploaded = self.owner.post(url, {"image":transparent_photo()}, format="multipart").json()[0]
         image_url = url + str(uploaded["id"]) + "/"
         original = self.owner.post(image_url, format="json").json()["cutout_url"]
+        self.assertEqual(self.guest.post(image_url, {"preview": True}, format="json").status_code, 403)
+        preview = self.owner.post(image_url, {"preview": True}, format="json")
+        self.assertEqual(preview.status_code, 200)
+        self.assertEqual(preview["Content-Type"], "image/webp")
+        self.assertIn("no-store", preview["Cache-Control"])
+        with Image.open(BytesIO(b"".join(preview.streaming_content))) as picture:
+            self.assertEqual(picture.mode, "RGBA")
+        self.assertEqual(CharacterImage.objects.get(pk=uploaded["id"]).url("cutout"), original)
         invalid = self.owner.post(image_url, {"cutout":photo()}, format="multipart")
         self.assertEqual(invalid.status_code, 400)
-        response = self.owner.post(image_url, {"cutout":manual_cutout_photo()}, format="multipart")
+        response = self.owner.post(image_url, {"cutout":manual_cutout_photo(), "expected_cutout":original}, format="multipart")
         self.assertEqual(response.status_code, 200, response.content)
         replacement = response.json()["cutout_url"]
         self.assertNotEqual(replacement, original)
+        stale = self.owner.post(image_url, {"cutout":manual_cutout_photo(), "expected_cutout":original}, format="multipart")
+        self.assertEqual(stale.status_code, 409)
         stored = CharacterImage.objects.get(pk=uploaded["id"])
+        self.assertEqual(stored.url("cutout"), replacement)
         with stored.cutout.open("rb") as source, Image.open(source) as cutout:
             self.assertEqual(cutout.size, (64, 80))
             self.assertEqual(cutout.getpixel((32, 71))[3], 255)

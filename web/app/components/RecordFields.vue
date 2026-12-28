@@ -17,6 +17,9 @@ const galleryBusy = ref(false)
 const remoteImageUrl = ref('')
 const remoteImagePage = ref('')
 const galleryNotice = ref('')
+const cutoutPreview = shallowRef<{ id: number; current: string; original: string; blob: Blob; url: string }>()
+const previewPanel = ref<HTMLElement>()
+let disposed = false
 const levelOrder = Object.keys(levels)
 const availableParents = computed(() => {
   const idx = levelOrder.indexOf(String(record.value.level))
@@ -107,35 +110,51 @@ async function setGalleryImage(id: number, target: 'cover'|'guide') {
   catch (err) { problem.value = messageFrom(err) }
   finally { galleryBusy.value = false; emit('saving', false) }
 }
-async function makeCutout(id: number) {
-  if (!record.value.id || galleryBusy.value) return
+function clearCutoutPreview() {
+  if (cutoutPreview.value) URL.revokeObjectURL(cutoutPreview.value.url)
+  cutoutPreview.value = undefined
+}
+async function makeCutout(image: Row) {
+  const characterId = record.value.id
+  if (!characterId || galleryBusy.value) return
   if (props.dirty) { problem.value = '请先保存当前角色修改，再生成抠图。'; return }
+  clearCutoutPreview()
+  galleryBusy.value = true; problem.value = ''; galleryNotice.value = '正在生成自动抠图预览…'
+  emit('saving', true)
+  try {
+    const blob = await change<Blob>(`/api/owner/characters/${characterId}/images/${image.id}`, 'POST', { preview: true })
+    if (disposed || characterId !== record.value.id) return
+    const current = String(image.cutout_url || '')
+    cutoutPreview.value = { id: Number(image.id), current, original: current || String(image.url), blob, url: URL.createObjectURL(blob) }
+    galleryNotice.value = '自动抠图预览已生成。'
+    await nextTick()
+    previewPanel.value?.focus()
+  }
+  catch (err) { galleryNotice.value = ''; problem.value = messageFrom(err) }
+  finally { galleryBusy.value = false; emit('saving', false) }
+}
+async function saveCutout(id: number, file: Blob, filename: string, expected?: string) {
   galleryBusy.value = true; problem.value = ''; galleryNotice.value = ''
   emit('saving', true)
   try {
-    await change(`/api/owner/characters/${record.value.id}/images/${id}`, 'POST')
+    const form = new FormData()
+    form.set('cutout', file, filename)
+    if (expected !== undefined) form.set('expected_cutout', expected)
+    await change(`/api/owner/characters/${record.value.id}/images/${id}`, 'POST', form)
+    if (cutoutPreview.value?.id === id) clearCutoutPreview()
     await loadGallery()
-    galleryNotice.value = '已生成透明看板图。'
-  }
-  catch (err) { problem.value = messageFrom(err) }
+    galleryNotice.value = '已保存透明图。'
+    if (id === record.value.guide_image) void refreshNuxtData('site')
+  } catch (err) { problem.value = messageFrom(err) }
   finally { galleryBusy.value = false; emit('saving', false) }
 }
 async function uploadManualCutout(event: Event, id: number) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
+  input.value = ''
   if (!file || !record.value.id || galleryBusy.value) return
-  if (file.size > 8 * 1024 * 1024) { problem.value = '透明看板图不能超过 8 MB。'; input.value = ''; return }
-  galleryBusy.value = true; problem.value = ''; galleryNotice.value = ''
-  emit('saving', true)
-  try {
-    const form = new FormData()
-    form.set('cutout', file)
-    await change(`/api/owner/characters/${record.value.id}/images/${id}`, 'POST', form)
-    await loadGallery()
-    galleryNotice.value = '已保存透明图。'
-    if (id === record.value.guide_image) void refreshNuxtData('site')
-  } catch (err) { problem.value = messageFrom(err) }
-  finally { galleryBusy.value = false; input.value = ''; emit('saving', false) }
+  if (file.size > 8 * 1024 * 1024) { problem.value = '透明看板图不能超过 8 MB。'; return }
+  await saveCutout(id, file, file.name)
 }
 async function deleteGalleryImage(id: number) {
   if (!record.value.id || galleryBusy.value || props.dirty) {
@@ -149,11 +168,13 @@ async function deleteGalleryImage(id: number) {
     const row = await change<Row>(`/api/owner/characters/${record.value.id}/images/${id}`, 'DELETE', {
       expected_version: record.value.updated_at,
     })
+    if (cutoutPreview.value?.id === id) clearCutoutPreview()
     emit('galleryUpdated', row)
   } catch (err) { problem.value = messageFrom(err) }
   finally { galleryBusy.value = false; emit('saving', false) }
 }
-watch(() => record.value.id, () => { void loadGallery() }, { immediate:true })
+watch(() => record.value.id, () => { clearCutoutPreview(); void loadGallery() }, { immediate:true })
+onBeforeUnmount(() => { disposed = true; clearCutoutPreview() })
 watch(() => props.tab === 'places' || (props.tab === 'content' && record.value.kind === 'travel'),
   needed => { if (needed && !places.value.length) void loadPlaces() }, { immediate: true })
 function placeTitle(place: Row) {
@@ -280,6 +301,22 @@ async function attach() {
         </div>
         <p v-if="galleryNotice" class="feedback" role="status">{{ galleryNotice }}</p>
         <p v-if="dirty && gallery.length" class="muted">保存当前编辑后可以选择或删除角色图片。</p>
+        <section v-if="cutoutPreview" ref="previewPanel" class="cutout-preview" aria-label="自动抠图预览" tabindex="-1">
+          <div class="cutout-comparison">
+            <figure>
+              <img :src="cutoutPreview.original" alt="" referrerpolicy="no-referrer" />
+              <figcaption>{{ cutoutPreview.current ? '当前透明图' : '原图' }}</figcaption>
+            </figure>
+            <figure>
+              <img :src="cutoutPreview.url" alt="" />
+              <figcaption>自动抠图预览</figcaption>
+            </figure>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn primary" :disabled="galleryBusy || dirty" @click="saveCutout(cutoutPreview.id, cutoutPreview.blob, 'cutout.webp', cutoutPreview.current)">保存这张透明图</button>
+            <button type="button" class="btn ghost" :disabled="galleryBusy" @click="clearCutoutPreview(); galleryNotice = ''">取消预览</button>
+          </div>
+        </section>
         <div v-if="gallery.length" class="gallery-grid">
           <figure v-for="image in gallery" :key="String(image.id)">
             <img :src="String(image.cutout_url || image.url)" :alt="String(image.label || '角色图片')" loading="lazy" referrerpolicy="no-referrer" />
@@ -287,7 +324,7 @@ async function attach() {
             <div class="gallery-actions">
               <button type="button" class="more" :disabled="galleryBusy || dirty || record.cover_image === image.id" @click="setGalleryImage(Number(image.id), 'cover')">设为封面</button>
               <button type="button" class="more" :disabled="galleryBusy || dirty || !image.cutout_url || record.guide_image === image.id" @click="setGalleryImage(Number(image.id), 'guide')">设为看板</button>
-              <button v-if="!image.cutout_url" type="button" class="more" :disabled="galleryBusy" @click="makeCutout(Number(image.id))">试用自动抠图</button>
+              <button type="button" class="more" :disabled="galleryBusy || dirty" @click="makeCutout(image)">{{ image.cutout_url ? '重新抠图' : '自动抠图' }}</button>
               <label class="more manual-cutout" :class="{ disabled: galleryBusy }">
                 {{ image.cutout_url ? '替换透明图' : '上传透明看板图' }}
                 <input type="file" accept="image/png,image/webp" :disabled="galleryBusy" @change="uploadManualCutout($event, Number(image.id))" />
@@ -372,6 +409,11 @@ summary svg { vertical-align: middle; }
 .gallery { padding: 14px; background: #f3f8ff; border: 1px solid var(--edge); border-radius: 14px; }
 .gallery-head { display: grid; gap: 4px; margin-bottom: 12px; }
 .gallery-upload { display: grid; justify-content: start; }
+.cutout-preview { padding: 12px; margin-top: 12px; border: 1px solid var(--edge); border-radius: 12px; background: white; }
+.cutout-comparison { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-bottom: 12px; }
+.cutout-comparison img { width: 100%; height: clamp(150px, 37vw, 320px); object-fit: contain; border-radius: 8px; background: conic-gradient(#e6eef8 25%, #f6f9ff 0 50%, #e6eef8 0 75%, #f6f9ff 0) 0 0 / 16px 16px; }
+.cutout-comparison figcaption { margin-top: 6px; }
+.cutout-preview .actions { flex-wrap: wrap; }
 .gallery-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,160px),1fr)); gap: 12px; margin-top: 14px; }
 .gallery-grid figure { min-width: 0; margin: 0; padding: 9px; background: white; border-radius: 10px; }
 .gallery-grid img { display: block; width: 100%; height: 112px; object-fit: contain; background: #e7effa; border-radius: 8px; }

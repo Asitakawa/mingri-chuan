@@ -9,7 +9,7 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import APIException, ValidationError
 
 from .image_processing import MAX_UPLOAD, foreground, gallery_image, manual_foreground
 from .models import Character, CharacterImage
@@ -132,21 +132,32 @@ class SetGalleryImage(serializers.Serializer):
     target = serializers.ChoiceField(choices=["cover", "guide"])
 
 
-def cutout_image(character_id, image_id, manual=None):
+class CutoutChanged(APIException):
+    status_code = 409
+    default_detail = "透明图已更新，请重新生成预览再保存。"
+
+
+def generate_cutout(image):
+    if image.file:
+        with image.file.open("rb") as source:
+            return foreground(source)
+    if remote_kind(image.source_url) == "moe":
+        return foreground(download_image(image.source_url, "moe"))
+    raise ValidationError({"detail": "请上传这张图片的本地文件，再生成透明看板图。"})
+
+
+def cutout_image(character_id, image_id, manual=None, *, preview=False, expected_cutout=None):
     image = get_object_or_404(CharacterImage, character_id=character_id, pk=image_id)
+    if preview:
+        return generate_cutout(image)
     if image.cutout and manual is None:
         return image
-    if manual is not None:
-        cutout = manual_foreground(manual)
-    elif image.file:
-        with image.file.open("rb") as source:
-            cutout = foreground(source)
-    elif remote_kind(image.source_url) == "moe":
-        cutout = foreground(download_image(image.source_url, "moe"))
-    else:
-        raise ValidationError({"detail": "请上传这张图片的本地文件，再生成透明看板图。"})
+    cutout = manual_foreground(manual) if manual is not None else generate_cutout(image)
     with transaction.atomic():
         image = get_object_or_404(CharacterImage.objects.select_for_update(), character_id=character_id, pk=image_id)
+        current_url = image.url("cutout") if image.cutout else ""
+        if expected_cutout is not None and expected_cutout != current_url:
+            raise CutoutChanged()
         if manual is not None or not image.cutout:
             previous = image.cutout
             image.cutout = cutout
