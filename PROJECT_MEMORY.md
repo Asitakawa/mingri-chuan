@@ -317,3 +317,13 @@
 - 工具面向 Windows QQNT 的 `Tencent Files/<QQ号>/nt_qq/nt_db`，需要 QQ 运行并读取 `QQ.exe` 进程内存中的数据库密钥，再解密到工具目录 `cache/`。它不直接解析用户的 QQ `.bak` 容器。
 - 运行时源码静态检查未发现外发网络请求、`WriteProcessMemory`、远程线程、命令执行、动态 `eval/exec` 或修改原始 QQ 数据库的代码。网页服务只绑定 `127.0.0.1`，但没有鉴权和 Origin 检查，其他本机程序或恶意网页可能发起本地请求。
 - 风险记录：明文数据库缓存会长期留在磁盘，`cryptography>=3.4` 未锁定版本，绿色包构建从多个镜像下载 Python 且不校验签名或哈希。结论为“功能可行、可控试用，暂不视为高安全工具”，不接入服务器。
+
+## 2026-12-30 线上发布老婆/老公小游戏（北京时间）
+
+- 发布提交：`0c67139`，已推送至 GitHub `main`。
+- 服务器 release：`/srv/mingri-chuan/releases/0c67139`，`/srv/mingri-chuan/current` 已原子切换，旧版 `f16e08d` 保留回退。
+- 发布步骤：服务器 Nuxt `npm ci`、`npm run build`、Django `migrate --noinput` 和 `scripts/preflight.py` 均通过。
+- 服务状态：`mingri-postgres.service`、`mingri-api.service`、`mingri-web.service`、`mingri-backup.timer` 均为 active，`nginx -t` 通过。
+- 公网验收：`https://myworld.asitakawa.top/`、`/myo`、`/myo/partner`、`/data/qq-partner-game.json` 和 favicon 均返回 200。页面标题、指定群友昵称与 20 张卡片数据可读取。
+- 旧站验收：`https://www.asitakawa.top/` 返回 200，未修改现有旧站配置。
+- 遗留：服务器 release 保留了构建依赖目录，后续可在确认稳定后清理；聊天数据仍只发布昵称和粗粒度娱乐标签。

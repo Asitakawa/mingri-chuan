@@ -289,3 +289,14 @@ Nuxt 类型检查、生产构建、7 项隔离 Edge 公共页、无障碍、开�
 | 结果展示 | 第一名、两位接近人选、六项指标雷达图和匹配度百分比 |
 | 验证 | 21 项脚本、54 项 Django、27 项 Edge、Nuxt 类型检查和生产构建通过 |
 | 发布边界 | 仅发布 QQ 昵称和粗粒度娱乐标签，不发布 QQ 号、聊天原句、个人消息数或活跃天数 |
+
+## 2026-12-30 线上发布 `0c67139`
+
+| 项目 | 结果 |
+|---|---|
+| GitHub | `0c67139` 已推送到 `https://github.com/Asitakawa/mingri-chuan.git` 的 `main`。 |
+| 服务器 | 新 release 为 `/srv/mingri-chuan/releases/0c67139`，`current` 已原子切换，旧版 `f16e08d` 保留回退。 |
+| 构建与迁移 | 服务器 Node 24 完成 `npm ci` 和 `npm run build`。Django `migrate --noinput`、`scripts/preflight.py` 通过。 |
+| 服务 | `mingri-postgres`、`mingri-api`、`mingri-web`、`mingri-backup.timer` active，`nginx -t` 通过。 |
+| 公网 | 新站首页、妙妙屋、`/myo/partner`、群友 JSON、favicon 均 200。页面包含游戏标题和指定昵称。 |
+| 旧站保护 | `https://www.asitakawa.top/` 返回 200，现有旧站未改动。 |
