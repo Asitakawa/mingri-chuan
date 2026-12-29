@@ -237,3 +237,16 @@
 | 素材 | `web/public/art/mascot/` 新增 2 个 PNG 图标和 5 个压缩 WebP。 |
 
 Nuxt 类型检查、生产构建、7 项隔离 Edge 公共页、无障碍、开场和角色互动检查通过。现有小栗帽数据与看板选择没有被改写。
+
+## 2026-12-29 原创形象上线验收（北京时间）
+
+| 项目 | 结果 |
+|---|---|
+| GitHub | 提交 `f16e08d` 已推送至 `https://github.com/Asitakawa/mingri-chuan.git` 的 `main`。 |
+| 发布 | 生产当前 release 为 `/srv/mingri-chuan/releases/f16e08d`，旧版 `ae45596` 保留回退。 |
+| 素材 | 7 个原创 PNG/WebP 文件已进入 Nuxt `.output/public/art/mascot/`，服务器逐项存在并可访问。 |
+| 公网验收 | 首页、`/private`、角色馆、新 favicon、512 图标、透明全身图、河畔场景图均返回 200。 |
+| 服务验收 | `mingri-postgres`、`mingri-api`、`mingri-web`、`mingri-backup.timer` active，`nginx -t` 通过。 |
+| 旧站保护 | `https://www.asitakawa.top/` 返回 200，未修改旧站配置。 |
+
+本轮本地检查为 7 项脚本、54 项 Django、Nuxt 类型检查、生产构建、26 项隔离 Edge 和旧文件 142/142。服务器 staging 临时包已清理。

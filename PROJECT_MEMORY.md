@@ -287,3 +287,11 @@
 - 192/512 图标用于站点页头、页脚、错误页、浏览器图标和 Apple Touch Icon。透明全身图用于开场动画、角色馆内置“明日川”角色和无看板角色时的首页默认形象。河畔场景图用于首页备用和角色馆视觉头图，黄昏图作为角色馆备用素材。
 - 现有小栗帽看板角色保留，原创形象不覆盖角色馆中已选择的外部角色。
 - 新素材经过 WebP 压缩后放在 `web/public/art/mascot/`，PNG 图标保留 192 与 512 两个尺寸。
+
+## 2026-12-29 原创形象部署验收
+
+- 新站提交 `f16e08d` 已推送到 GitHub `main`，包含原创形象代码、7 个站点素材、网站图标配置和需求记录。
+- 服务器当前 release 为 `/srv/mingri-chuan/releases/f16e08d`，由原 `ae45596` 复制后仅替换 Nuxt `.output`。`ae45596` 仍保留作回退。
+- 生产服务 `mingri-postgres`、`mingri-api`、`mingri-web`、`mingri-backup.timer` 均为 active。Nginx 配置检查通过。
+- `myworld.asitakawa.top` 首页、站长入口、原创 PNG/WebP 素材和角色馆返回 200，首页 HTML 已包含新 favicon 与开场头像。`www.asitakawa.top` 仍返回 200，未修改其配置。
+- 服务器 staging 临时包已删除，本机临时部署密钥和构建压缩包在本轮结束时清理。
