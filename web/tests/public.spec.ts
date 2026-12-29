@@ -258,6 +258,8 @@ test('QQ nickname partner game offers two lengths, cards, and a radar result', a
   await expect(page.getByText('沙雕网友游戏生活聊天群 · QQ 昵称版')).toBeVisible()
   await expect(page.getByText('不展示 QQ 号和聊天原句')).toBeVisible()
   await expect(page.locator('.friend-card')).toHaveCount(20)
+  await expect(page.getByText('极度抽象 · 小妈人设和长文整活不分昼夜')).toBeVisible()
+  await expect(page.getByText('拼好饭只是表面 · 职业是瑟图搬运')).toBeVisible()
   await page.getByRole('button', { name: '简单测试 · 10 题' }).click()
   for (let index = 0; index < 10; index++) {
     await expect(page.getByText(new RegExp(`简单测试 · 第 ${index + 1} / 10 题`))).toBeVisible()
@@ -265,6 +267,7 @@ test('QQ nickname partner game offers two lengths, cards, and a radar result', a
   }
   await expect(page.getByText('你的老婆/老公候选结果')).toBeVisible()
   await expect(page.locator('.result-card h2')).not.toHaveText('暂时没有结果')
+  await expect(page.locator('.winner-callout')).not.toBeEmpty()
   await expect(page.locator('.radar-wrap')).toBeVisible()
   await expect(page.locator('.score-list div')).toHaveCount(6)
   await expect(page.getByText('另外两位接近人选')).toBeVisible()

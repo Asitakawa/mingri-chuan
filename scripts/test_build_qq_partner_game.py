@@ -58,6 +58,18 @@ class PartnerGameProfileTests(unittest.TestCase):
         self.assertTrue(manual["manual"])
         self.assertTrue(all(value == 50 for value in manual["traits"].values()))
 
+    def test_known_group_styles_get_specific_copy(self):
+        result = make_profiles([
+            {"sender": "22岁青涩小妈林子鹓🍥", "text": "抽象 小妈孩子", "timestamp": "2026-01-01 10:00"},
+            {"sender": "妹妹加我给你吃10元拼好饭", "text": "拼好饭 瑟图", "timestamp": "2026-01-01 10:00"},
+        ], limit=2, public_names=True)
+        lin = next(item for item in result["profiles"] if "林子鹓" in item["nickname"])
+        sister = next(item for item in result["profiles"] if "拼好饭" in item["nickname"])
+        self.assertEqual(result["version"], 2)
+        self.assertIn("极度抽象", lin["tagline"])
+        self.assertIn("瑟图搬运", sister["tagline"])
+        self.assertNotEqual(lin["callout"], sister["callout"])
+
 
 if __name__ == "__main__":
     unittest.main()
