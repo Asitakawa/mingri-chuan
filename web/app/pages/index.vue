@@ -39,11 +39,11 @@ useHead(() => ({ title: site.value.name + ' · ' + site.value.signature }))
           </div>
         </div>
         <div class="welcome-art" :class="{ 'with-guide': guide?.guide }">
-          <img v-if="!guide?.guide" class="home-world-art" src="/art/world/home-summer.webp" alt="" width="700" height="1257" />
+            <img v-if="!guide?.guide" class="home-world-art" src="/art/mascot/mingri-mascot-riverside.webp" alt="" width="1024" height="1536" />
           <button class="welcome-guide" type="button" :aria-label="guide?.name ? '和' + guide.name + '打个招呼' : '打个招呼'"
                   :aria-expanded="greeting" @click="greeting = !greeting" @keydown.esc="greeting = false">
-            <img :key="guide?.guide || 'placeholder'" :src="guide?.guide || '/placeholder-character.svg'" alt=""
-                 @error.once="($event.currentTarget as HTMLImageElement).src = '/placeholder-character.svg'" />
+            <img :key="guide?.guide || 'mascot'" :src="guide?.guide || '/art/mascot/mingri-mascot-full.webp'" alt=""
+                 @error.once="($event.currentTarget as HTMLImageElement).src = '/art/mascot/mingri-mascot-full.webp'" />
             <span v-if="!guide?.guide">打个招呼</span>
           </button>
           <span v-if="greeting" class="welcome-quote" role="status">{{ guide?.greeting || '下午好！一起去河边走走吗？' }}</span>

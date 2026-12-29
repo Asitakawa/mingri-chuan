@@ -34,7 +34,7 @@ onBeforeUnmount(() => {
   <header class="site-header">
     <div class="wrap head-inner">
       <NuxtLink to="/" class="logo" :aria-label="site.name + ' ' + site.signature + '，返回首页'">
-        <img src="/favicon.svg" alt="" width="48" height="48" />
+        <img src="/art/mascot/mingri-mascot-icon-192.png" alt="" width="48" height="48" />
         <strong>{{ site.name }}</strong><span>{{ site.signature }}</span>
       </NuxtLink>
       <nav ref="root" class="head-nav" aria-label="主要导航" @keydown.esc="close">

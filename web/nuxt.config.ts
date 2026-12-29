@@ -19,7 +19,10 @@ export default defineNuxtConfig({
         { name: 'description', content: '沿着晚霞，那是汇入我们的川流不息。Asitakawa 的博客、生活手记、追番表和旅行足迹。' },
         { name: 'theme-color', content: '#e7f4ff' }
       ],
-      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }]
+      link: [
+        { rel: 'icon', type: 'image/png', sizes: '192x192', href: '/art/mascot/mingri-mascot-icon-192.png' },
+        { rel: 'apple-touch-icon', sizes: '512x512', href: '/art/mascot/mingri-mascot-icon-512.png' }
+      ]
     }
   }
 })

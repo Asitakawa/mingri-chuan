@@ -35,6 +35,7 @@ onBeforeUnmount(() => {
   <div class="intro-splash" :class="{ fading }" role="dialog" aria-label="明日川开场动画" aria-modal="true" @click="enter">
     <div class="sun-glow" aria-hidden="true" />
     <div class="intro-title">
+      <img class="intro-mascot" src="/art/mascot/mingri-mascot-icon-512.png" alt="" width="96" height="96" />
       <span>{{ site.signature }}</span>
       <strong>{{ site.name }}</strong>
       <p>{{ site.subtitle }}</p>
@@ -53,6 +54,7 @@ html:has(.intro-splash:not(.fading)):not([data-entered]) { overflow: hidden; }
 .fading, [data-entered] .intro-splash { opacity: 0; pointer-events: none; }
 .sun-glow { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 46%,#fffef4ea 1%,#fff5df9c 35%,transparent 71%); animation: dawn-light 3.8s ease-out both; }
 .intro-title { position: relative; color: #184885; display: grid; justify-items: center; gap: 7px; animation: arrive .9s var(--ease) both; text-align: center; }
+.intro-mascot { width: clamp(62px, 10vw, 96px); height: clamp(62px, 10vw, 96px); object-fit: contain; filter: drop-shadow(0 9px 13px #244b7628); animation: mascot-float 3.8s ease-in-out both; }
 .intro-title > span { font: 600 45px/1.15 var(--hand); transform: rotate(-6deg); color: #265fa9; }
 .intro-title strong { font: 600 clamp(65px,12vw,130px)/1.23 'STXingkai','KaiTi','Noto Serif SC',serif; letter-spacing: .06em; }
 .intro-title p { font-size: clamp(15px,2.5vw,22px); color: #1c3a5e; font-weight: 600; letter-spacing: .04em; }
@@ -62,6 +64,7 @@ html:has(.intro-splash:not(.fading)):not([data-entered]) { overflow: hidden; }
 @keyframes fill-track { from { transform: scaleX(.01) } to { transform: scaleX(1) } }
 @keyframes dawn-light { from { transform: translateY(16%); opacity: .64 } to { transform: translateY(0); opacity: 1 } }
 @keyframes arrive { from { transform: translateY(18px); opacity: 0 } to { transform: translateY(0); opacity: 1 } }
+@keyframes mascot-float { from { transform: translateY(12px) scale(.9); opacity: 0 } 24% { opacity: 1 } to { transform: translateY(0) scale(1); opacity: 1 } }
 @keyframes fallback-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 @media(max-width:760px) {
   .intro-splash { background-image: linear-gradient(175deg,#e7f5ffeb 6%,#fff1e4db 51%,#ffd5b173 80%), url('/art/world/river-evening-mobile.webp'); }

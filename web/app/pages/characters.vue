@@ -18,7 +18,7 @@ const chosen = ref<number>()
 const saying = ref(false)
 const keepsakeOpen = ref(false)
 const house: Character = {
-  id: -1, name: '明日川', work: '河边的向导', avatar: '/favicon.svg',
+  id: -1, name: '明日川', work: '明日川的原创形象', avatar: '/art/mascot/mingri-mascot-full.webp',
   greeting: '欢迎来明日川，今天过得怎么样？', personal_note:'在河边等一封新的明信片。',
   source_url:'', source_key:'', source_summary:'', is_home_guide:false, is_favorite:false, is_public:true,
   keepsake:'如果今天有件想记住的小事，可以写在明信片上。'
@@ -44,22 +44,22 @@ useHead({title:'角色收藏馆 · 明日川'})
     <div class="gallery-masthead">
       <PageHeading title="角色收藏馆" :icon="Heart" description="选一张角色卡，读读简介，和喜欢的角色打声招呼。" tone="rose" action="/private?tab=characters" />
       <div class="gallery-portraits" aria-hidden="true">
-        <img src="/art/world/character-silver.webp" alt="" width="900" height="1433" />
-        <img src="/art/world/character-blue.webp" alt="" width="1500" height="844" />
+        <img src="/art/mascot/mingri-mascot-full.webp" alt="" width="1024" height="1536" />
+        <img src="/art/mascot/mingri-mascot-sunset.webp" alt="" width="1024" height="1536" />
       </div>
     </div>
     <div class="toolbar">
       <label class="search"><Search :size="16" /><input v-model="query" type="search" maxlength="100" aria-label="搜索角色或作品" placeholder="搜索所有角色或作品" /></label>
       <div class="picks">
         <button v-for="c in shown" :key="c.id" :aria-pressed="c.id === current?.id" @click="select(c.id)">
-          <img :src="c.avatar || '/favicon.svg'" alt="" />{{ c.name }}
+          <img :src="c.avatar || '/art/mascot/mingri-mascot-icon-192.png'" alt="" />{{ c.name }}
         </button>
       </div>
     </div>
     <p v-if="status === 'pending' && !current" role="status" class="muted">正在查找角色…</p>
     <article v-else-if="current && !error" class="profile panel">
       <div class="portrait" :class="{ fixed:current.id === -1 }">
-        <img :src="current.avatar || '/favicon.svg'" :alt="current.name" />
+        <img :src="current.avatar || '/art/mascot/mingri-mascot-icon-192.png'" :alt="current.name" />
         <p v-if="saying" class="bubble" role="status">{{ current.greeting || '很高兴见到你。' }}</p>
       </div>
       <div class="details">

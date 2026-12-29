@@ -21,7 +21,7 @@ watch(() => route.path, () => { welcome.value = false })
     <main id="main" tabindex="-1"><NuxtPage /></main>
     <footer class="site-footer">
       <div class="wrap">
-        <NuxtLink to="/" class="foot-logo"><img src="/favicon.svg" alt="" width="36" height="36" />{{ site.name }}</NuxtLink>
+        <NuxtLink to="/" class="foot-logo"><img src="/art/mascot/mingri-mascot-icon-192.png" alt="" width="36" height="36" />{{ site.name }}</NuxtLink>
         <span>{{ site.subtitle }}</span><span>© {{ new Date().getFullYear() }} {{ site.signature }}</span>
       </div>
     </footer>
