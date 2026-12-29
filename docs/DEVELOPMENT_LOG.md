@@ -250,3 +250,16 @@ Nuxt 类型检查、生产构建、7 项隔离 Edge 公共页、无障碍、开�
 | 旧站保护 | `https://www.asitakawa.top/` 返回 200，未修改旧站配置。 |
 
 本轮本地检查为 7 项脚本、54 项 Django、Nuxt 类型检查、生产构建、26 项隔离 Edge 和旧文件 142/142。服务器 staging 临时包已清理。
+
+
+## 2026-12-29 QQ 群聊小游戏数据解析器（北京时间）
+
+| 项目 | 结果 |
+|---|---|
+| `.bak` 检查 | 用户提供的 QQ 备份通过 ZIP CRC 校验，包含 27 个条目、4 个 `db/` 数据库和 23 个 `files/` 附件，总大小约 1.7 GiB。 |
+| 格式结论 | `db/` 文件使用 `SQLite header 3` 和 QQ 专用格式，标准 SQLite 无法打开。工具明确报告 `unsupported_qq_private_format`，没有尝试破解。 |
+| 新增程序 | `scripts/parse_qq_chat.py` 支持备份报告、路径穿越防护、可选隔离提取，以及 TXT/HTML/JSON/JSONL 导出解析。 |
+| 输出 | 导出文件生成 `messages.jsonl` 和 `summary.json`，默认脱敏手机号、QQ 号和 URL，可用 `--anonymize` 替换群友昵称。 |
+| 测试 | 新增 7 项离线测试，覆盖 QQ 备份识别、ZIP 路径安全、多行消息、PII 脱敏、JSON/JSONL 和统计摘要。 |
+
+下一步需要先从 QQ 客户端恢复 `.bak`，再取得目标群的 TXT、HTML 或 JSON 导出。妙妙屋人物卡、题目和匹配评分会在标准消息数据可用后实现。

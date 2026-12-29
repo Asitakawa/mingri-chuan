@@ -295,3 +295,11 @@
 - 生产服务 `mingri-postgres`、`mingri-api`、`mingri-web`、`mingri-backup.timer` 均为 active。Nginx 配置检查通过。
 - `myworld.asitakawa.top` 首页、站长入口、原创 PNG/WebP 素材和角色馆返回 200，首页 HTML 已包含新 favicon 与开场头像。`www.asitakawa.top` 仍返回 200，未修改其配置。
 - 服务器 staging 临时包已删除，本机临时部署密钥和构建压缩包在本轮结束时清理。
+
+
+## 2026-12-29 QQ 群聊小游戏解析器
+
+- 用户确认制作“哪个群友是你老婆/老公”小游戏，并要求先写程序解析聊天数据。
+- 新增 `scripts/parse_qq_chat.py` 和 `docs/QQ_CHAT_IMPORT.md`。工具只在本机运行，不登录 QQ、不调用外部服务、不尝试解密 QQ 数据库。
+- QQ `.bak` 支持 ZIP 结构报告、CRC 校验和可选隔离提取。用户提供的 `1584989397的1个聊天记录.bak` 已只读验证为 1.7 GiB、27 个条目、4 个 QQ 专用数据库和 23 个附件，消息数为 0，因为数据库格式不可由标准 SQLite 直接读取。
+- QQ 恢复后导出的 TXT、HTML、JSON、JSONL 支持生成 `messages.jsonl` 和 `summary.json`。默认脱敏手机号、QQ 号和 URL，可按昵称匿名化。代表性分数目前只使用消息数和活跃天数，人物蒸馏、题库和妙妙屋页面尚未接入。

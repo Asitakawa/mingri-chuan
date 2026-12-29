@@ -40,3 +40,5 @@ npm --prefix web ci
 Edge 验收使用隔离数据库和临时站长账号。备份保存在 .local/backups/，包含本地 SQLite、媒体和校验清单。备份生成后会执行临时恢复检查，也可以对已有 ZIP 使用 backup_local.py --verify。
 
 部署前检查和环境变量模板见 [生产准备](docs/DEPLOYMENT.md)。外部接口状态见 [Bangumi 同步设计](docs/SYNC_DESIGN.md) 和 [角色资料导入](docs/CHARACTER_IMPORT.md)。
+
+QQ 群聊小游戏的数据准备见 [QQ 聊天记录导入](docs/QQ_CHAT_IMPORT.md)。解析器只在本机运行，不登录 QQ，也不尝试解密 QQ 的 `.bak` 数据库。QQ 恢复后导出的 TXT、HTML、JSON 和 JSONL 可以生成标准化 `messages.jsonl` 与 `summary.json`。
