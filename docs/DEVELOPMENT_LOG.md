@@ -310,3 +310,13 @@ Nuxt 类型检查、生产构建、7 项隔离 Edge 公共页、无障碍、开�
 | 算法 | 主风格签名优先匹配，六项指标作为辅助相似度，避免高分指标重复叠加。 |
 | 页面 | 卡片和结果页展示个性化标题与点评，保留雷达图、第一名和两位接近人选。 |
 | 验证 | 22 项脚本、54 项 Django、27 项 Edge、Nuxt 类型检查和生产构建通过。 |
+
+## 2026-12-30 差异化版本线上发布 `04662ac`
+
+| 项目 | 结果 |
+|---|---|
+| GitHub | `04662ac` 已推送到 `main`。 |
+| 服务器 | `/srv/mingri-chuan/current` 切换到 `/srv/mingri-chuan/releases/04662ac`，旧版 `0c67139` 保留回退。 |
+| 生产检查 | Node 24 构建、Django 生产 PostgreSQL 迁移检查、deploy check、preflight 均通过。 |
+| 公网验收 | 首页、小游戏、JSON 数据和旧站均返回 200。个性化点评和 20 张卡片已在线。 |
+| 服务 | PostgreSQL、Django、Nuxt、备份定时器 active，Nginx 配置检查通过。 |

@@ -336,3 +336,13 @@
 - 评分改为每题先匹配候选卡主风格，再参考指标距离。六项雷达图继续保留，结果页新增个性化标题和点评。
 - 随机模拟 1,000 组答案，简单测试最高单卡约 21%，全面测试最高单卡约 22%，不再出现单卡 90% 以上的集中结果。该模拟用于回归验证，不写入网站数据。
 - 全站检查通过 22 项脚本、54 项 Django、27 项隔离 Edge、Nuxt 类型检查和生产构建。旧仓库保护清单 142/142。
+
+## 2026-12-30 差异化版本线上发布（北京时间）
+
+- GitHub 代码提交：`04662ac`，已推送到 `main`。
+- 服务器 release：`/srv/mingri-chuan/releases/04662ac`，`/srv/mingri-chuan/current` 已从 `0c67139` 原子切换，旧版本保留回退。
+- 服务器完成 Node 24 `npm ci`、Nuxt 生产构建、生产 PostgreSQL 迁移检查、Django deploy check 和 preflight。
+- 线上 `/myo/partner` 返回 200，页面能读到“极度抽象”“瑟图搬运”“冥神优先”等个性化点评，JSON 为 version 2、20 张公开昵称卡片。
+- `mingri-postgres.service`、`mingri-api.service`、`mingri-web.service`、`mingri-backup.timer` 均 active，`nginx -t` 通过。
+- `www.asitakawa.top` 返回 200，旧站配置未改动。服务器 staging 临时包已清理。
+- 本轮浏览器自动化在本机已通过，服务器端额外使用 curl 和 JSON 解析完成公网验收。服务器 release 保留构建依赖目录，便于回退和紧急重建。
