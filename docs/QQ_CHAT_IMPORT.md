@@ -16,9 +16,9 @@ python scripts/parse_qq_chat.py "C:\path\群聊.bak" --output-dir .local/qq-repo
 python scripts/parse_qq_chat.py "C:\path\群聊.bak" --output-dir .local/qq-raw --extract-bak
 ```
 
-工具不会从 `.bak` 生成聊天消息。需要先在 QQ 客户端用“聊天记录备份与恢复”恢复记录，再从消息管理器复制或导出目标群的 TXT、HTML 或 JSON。
+工具不会从 `.bak` 生成聊天消息。需要先在 QQ 客户端用“聊天记录备份与恢复”恢复记录，再从消息管理器复制或导出目标群的 TXT、HTML、CSV 或 JSON。
 
-## TXT、HTML、JSON 导出
+## TXT、HTML、CSV、JSON 导出
 
 ```powershell
 python scripts/parse_qq_chat.py "C:\path\群聊.txt" --output-dir .local/qq-import --anonymize
@@ -31,7 +31,7 @@ python scripts/parse_qq_chat.py "C:\path\群聊.txt" --output-dir .local/qq-impo
 
 默认会把手机号、6–12 位 QQ 号和 URL 替换为占位符。只有在本机临时分析时才使用 `--keep-sensitive`。
 
-支持的常见文本形式包括：
+支持 QQ 导出器使用的 CSV 列名 `时间`、`发送方`、`发送者`、`内容`，也支持下面这些常见文本形式：
 
 ```text
 [2026-12-25 20:13] 群友甲：消息内容

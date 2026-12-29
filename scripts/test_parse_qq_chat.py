@@ -96,6 +96,18 @@ class QQParserTests(TestCase):
             self.assertEqual([item.sender for item in messages], ["甲", "乙"])
             self.assertEqual(summary["messages"], 2)
 
+    def test_qq_exporter_csv_is_supported(self):
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "chat.csv"
+            source.write_text(
+                "时间,发送方,发送者,内容\n2026-12-25 10:00,成员,甲,第一条\n",
+                encoding="utf-8-sig",
+            )
+            messages, summary = parse_export(source)
+            self.assertEqual(messages[0].sender, "甲")
+            self.assertEqual(messages[0].timestamp, "2026-12-25 10:00:00")
+            self.assertEqual(summary["messages"], 1)
+
     def test_safe_member_name_rejects_absolute_and_backslash_paths(self):
         for value in ("../x", "/x", "C:/x", "a\\b"):
             with self.assertRaises(ValueError):

@@ -19,6 +19,8 @@ Use ``--keep-sensitive`` only for a local, disposable working copy.
 from __future__ import annotations
 
 import argparse
+import csv
+import io
 import json
 import re
 import shutil
@@ -32,7 +34,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any, ClassVar
 
 QQ_DB_HEADER = b"SQLite header 3\0"
-MESSAGE_EXTENSIONS = {".txt", ".html", ".htm", ".json", ".jsonl", ".ndjson"}
+MESSAGE_EXTENSIONS = {".txt", ".html", ".htm", ".json", ".jsonl", ".ndjson", ".csv"}
 TIMESTAMP = r"\d{4}[-/.]\d{1,2}[-/.]\d{1,2}(?:[ T]\d{1,2}:\d{2}(?::\d{2})?)?"
 TIMESTAMP_RE = re.compile(rf"^{TIMESTAMP}$")
 BRACKET_RE = re.compile(
@@ -348,6 +350,19 @@ def parse_jsonl(source: Path, redact: bool) -> list[Message]:
     return [message for message in messages if message.sender and message.text]
 
 
+def parse_csv(source: Path, redact: bool) -> list[Message]:
+    text, _ = decode_text(source)
+    reader = csv.DictReader(io.StringIO(text))
+    messages: list[Message] = []
+    for index, row in enumerate(reader, 2):
+        sender = row.get("发送者") or row.get("sender") or row.get("昵称") or row.get("name") or row.get("发送方")
+        content = row.get("内容") or row.get("content") or row.get("消息") or row.get("text")
+        timestamp = row.get("时间") or row.get("timestamp") or row.get("time")
+        if sender and content:
+            messages.append(Message(sender.strip(), clean_text(content, redact), timestamp, index))
+    return [message for message in messages if message.sender and message.text]
+
+
 def normalize_timestamp(value: str | None) -> str | None:
     if not value:
         return None
@@ -398,6 +413,8 @@ def parse_export(source: Path, redact: bool = True, anonymize: bool = False) -> 
         messages = parse_json(source, redact)
     elif suffix in {".jsonl", ".ndjson"}:
         messages = parse_jsonl(source, redact)
+    elif suffix == ".csv":
+        messages = parse_csv(source, redact)
     elif suffix in {".html", ".htm"}:
         text, encoding = decode_text(source)
         messages = list(iter_text_messages(html_lines(text), redact))
