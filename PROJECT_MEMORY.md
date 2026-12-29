@@ -303,3 +303,10 @@
 - 新增 `scripts/parse_qq_chat.py` 和 `docs/QQ_CHAT_IMPORT.md`。工具只在本机运行，不登录 QQ、不调用外部服务、不尝试解密 QQ 数据库。
 - QQ `.bak` 支持 ZIP 结构报告、CRC 校验和可选隔离提取。用户提供的 `1584989397的1个聊天记录.bak` 已只读验证为 1.7 GiB、27 个条目、4 个 QQ 专用数据库和 23 个附件，消息数为 0，因为数据库格式不可由标准 SQLite 直接读取。
 - QQ 恢复后导出的 TXT、HTML、JSON、JSONL 支持生成 `messages.jsonl` 和 `summary.json`。默认脱敏手机号、QQ 号和 URL，可按昵称匿名化。代表性分数目前只使用消息数和活跃天数，人物蒸馏、题库和妙妙屋页面尚未接入。
+
+## 2026-12-29 第三方 QQNT 导出器审查
+
+- 只读审查 GitHub `Yosooiiii/qq-chat-exporter` 的 tag `v1.0.0`，当前提交为 `9880e29e99d73ed50d63e9c379dd26a69b0096d2`。仓库只有两次提交，没有测试套件或发布包校验清单。
+- 工具面向 Windows QQNT 的 `Tencent Files/<QQ号>/nt_qq/nt_db`，需要 QQ 运行并读取 `QQ.exe` 进程内存中的数据库密钥，再解密到工具目录 `cache/`。它不直接解析用户的 QQ `.bak` 容器。
+- 运行时源码静态检查未发现外发网络请求、`WriteProcessMemory`、远程线程、命令执行、动态 `eval/exec` 或修改原始 QQ 数据库的代码。网页服务只绑定 `127.0.0.1`，但没有鉴权和 Origin 检查，其他本机程序或恶意网页可能发起本地请求。
+- 风险记录：明文数据库缓存会长期留在磁盘，`cryptography>=3.4` 未锁定版本，绿色包构建从多个镜像下载 Python 且不校验签名或哈希。结论为“功能可行、可控试用，暂不视为高安全工具”，不接入服务器。

@@ -263,3 +263,18 @@ Nuxt 类型检查、生产构建、7 项隔离 Edge 公共页、无障碍、开�
 | 测试 | 新增 7 项离线测试，覆盖 QQ 备份识别、ZIP 路径安全、多行消息、PII 脱敏、JSON/JSONL 和统计摘要。 |
 
 下一步需要先从 QQ 客户端恢复 `.bak`，再取得目标群的 TXT、HTML 或 JSON 导出。妙妙屋人物卡、题目和匹配评分会在标准消息数据可用后实现。
+
+## 2026-12-29 第三方 QQNT 导出器安全审查（北京时间）
+
+审查仓库 [Yosooiiii/qq-chat-exporter](https://github.com/Yosooiiii/qq-chat-exporter) 的 `v1.0.0`，当前提交为 `9880e29e99d73ed50d63e9c379dd26a69b0096d2`。审查只读取源码，没有安装依赖、启动程序或访问 QQ 数据。
+
+| 项目 | 结论 |
+|---|---|
+| 功能可行性 | 对正在运行的 Windows QQNT 本地数据可行。它读取 `Tencent Files/<QQ号>/nt_qq/nt_db`，从 QQ 进程内存取密钥，解密后导出 TXT/HTML/CSV。 |
+| 当前 `.bak` | 不直接支持用户提供的 QQ `.bak`。`.bak` 需要先由 QQ 恢复，或改用工具所需的 QQNT 本地数据目录。 |
+| 运行时外传 | 源码未发现外部网络上传。仅启动绑定 `127.0.0.1` 的本地 HTTP 服务。 |
+| 高敏感操作 | 使用 `OpenProcess`、`ReadProcessMemory`、`VirtualQueryEx` 读取 QQ 进程内存，并把解密数据库保存到工具目录 `cache/`。杀毒软件误报与本地明文泄露风险需要重视。 |
+| 供应链 | `cryptography>=3.4` 未锁定版本。`build_portable.py` 会从 Python 官方或镜像下载嵌入式 Python，但没有验证哈希或签名。仓库只有两次提交，没有测试套件。 |
+| 结论 | 可在隔离 Windows 环境作为本地候选工具试用，暂不安装绿色包、不把它部署到服务器，也不直接把 QQ 明文导出接入网站。 |
+
+建议流程是只导出目标群，删除 `cache/` 和未脱敏导出文件，使用 `parse_qq_chat.py --anonymize` 生成脱敏数据后再继续开发小游戏。
