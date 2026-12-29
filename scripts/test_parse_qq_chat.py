@@ -108,6 +108,22 @@ class QQParserTests(TestCase):
             self.assertEqual(messages[0].timestamp, "2026-12-25 10:00:00")
             self.assertEqual(summary["messages"], 1)
 
+    def test_qq_exporter_html_retains_nickname_and_filters_placeholder_cards(self):
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "chat.html"
+            source.write_text(
+                """<!doctype html><html><body>
+                <div class='m'><div class='av'>成</div><div class='body'><div class='nm'>成员</div><div class='bub'>[语音]</div><time>1970-01-01 08:00:00</time></div></div>
+                <div class='m'><div class='av'>悠</div><div class='body'><div class='nm'>悠远的苍穹</div><div class='bub'>这算啥</div><time>2026-12-25 20:13:00</time></div></div>
+                </body></html>""",
+                encoding="utf-8",
+            )
+            messages, summary = parse_export(source)
+            self.assertEqual(len(messages), 1)
+            self.assertEqual(messages[0].sender, "悠远的苍穹")
+            self.assertEqual(messages[0].text, "这算啥")
+            self.assertEqual(summary["participants"], 1)
+
     def test_safe_member_name_rejects_absolute_and_backslash_paths(self):
         for value in ("../x", "/x", "C:/x", "a\\b"):
             with self.assertRaises(ValueError):

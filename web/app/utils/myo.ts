@@ -1,4 +1,4 @@
-import { Braces, Dices, Layers, Lightbulb, TextCursorInput } from '@lucide/vue'
+import { Braces, Dices, HeartHandshake, Layers, Lightbulb, TextCursorInput } from '@lucide/vue'
 
 export const myoRooms = {
   text: {
@@ -20,6 +20,10 @@ export const myoRooms = {
   lights: {
     title: '点亮河岸', icon: Lightbulb, tone: 'gold',
     description: '点亮河岸上的十六盏灯。'
+  },
+  partner: {
+    title: '测测谁是你的老婆/老公', icon: HeartHandshake, tone: 'rose',
+    description: '用群友 QQ 昵称玩一局老婆/老公测试。'
   }
 } as const
 

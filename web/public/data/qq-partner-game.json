@@ -1,0 +1,370 @@
+{
+  "version": 1,
+  "privacy": "names-visible",
+  "sourceGroup": "沙雕网友游戏生活聊天群",
+  "sourceMessages": 167976,
+  "participantsIncluded": 20,
+  "profiles": [
+    {
+      "id": "qq-01",
+      "displayName": "悠远的苍穹",
+      "nickname": "悠远的苍穹",
+      "traits": {
+        "game": 55,
+        "anime": 74,
+        "tech": 58,
+        "life": 36,
+        "humor": 45,
+        "talkative": 80,
+        "steady": 80,
+        "long_form": 42,
+        "media": 39,
+        "social": 52
+      },
+      "tagline": "二次元雷达、折腾能力、游戏同频"
+    },
+    {
+      "id": "qq-02",
+      "displayName": "我只玩麻辣神游和二游之光",
+      "nickname": "我只玩麻辣神游和二游之光",
+      "traits": {
+        "game": 20,
+        "anime": 20,
+        "tech": 20,
+        "life": 20,
+        "humor": 20,
+        "talkative": 77,
+        "steady": 74,
+        "long_form": 20,
+        "media": 80,
+        "social": 20
+      },
+      "tagline": "安静观察型"
+    },
+    {
+      "id": "qq-03",
+      "displayName": "芙芙的康康酱",
+      "nickname": "芙芙的康康酱",
+      "traits": {
+        "game": 36,
+        "anime": 52,
+        "tech": 45,
+        "life": 29,
+        "humor": 71,
+        "talkative": 74,
+        "steady": 71,
+        "long_form": 23,
+        "media": 48,
+        "social": 48
+      },
+      "tagline": "接梗气氛、二次元雷达、折腾能力"
+    },
+    {
+      "id": "qq-04",
+      "displayName": "MVP?躺赢狗!",
+      "nickname": "MVP?躺赢狗!",
+      "traits": {
+        "game": 80,
+        "anime": 48,
+        "tech": 48,
+        "life": 23,
+        "humor": 36,
+        "talkative": 71,
+        "steady": 52,
+        "long_form": 52,
+        "media": 55,
+        "social": 58
+      },
+      "tagline": "游戏同频、二次元雷达、折腾能力"
+    },
+    {
+      "id": "qq-05",
+      "displayName": "🦌",
+      "nickname": "🦌",
+      "traits": {
+        "game": 58,
+        "anime": 55,
+        "tech": 33,
+        "life": 48,
+        "humor": 55,
+        "talkative": 67,
+        "steady": 77,
+        "long_form": 45,
+        "media": 45,
+        "social": 74
+      },
+      "tagline": "游戏同频、二次元雷达、接梗气氛"
+    },
+    {
+      "id": "qq-06",
+      "displayName": "22岁青涩小妈林子鹓🍥",
+      "nickname": "22岁青涩小妈林子鹓🍥",
+      "traits": {
+        "game": 48,
+        "anime": 42,
+        "tech": 52,
+        "life": 64,
+        "humor": 33,
+        "talkative": 64,
+        "steady": 64,
+        "long_form": 58,
+        "media": 64,
+        "social": 42
+      },
+      "tagline": "生活感、折腾能力、游戏同频"
+    },
+    {
+      "id": "qq-07",
+      "displayName": "真心",
+      "nickname": "真心",
+      "traits": {
+        "game": 39,
+        "anime": 67,
+        "tech": 71,
+        "life": 33,
+        "humor": 64,
+        "talkative": 61,
+        "steady": 67,
+        "long_form": 74,
+        "media": 74,
+        "social": 26
+      },
+      "tagline": "折腾能力、二次元雷达、接梗气氛"
+    },
+    {
+      "id": "qq-08",
+      "displayName": "妹妹加我给你吃10元拼好饭",
+      "nickname": "妹妹加我给你吃10元拼好饭",
+      "traits": {
+        "game": 45,
+        "anime": 23,
+        "tech": 36,
+        "life": 80,
+        "humor": 29,
+        "talkative": 58,
+        "steady": 61,
+        "long_form": 55,
+        "media": 61,
+        "social": 33
+      },
+      "tagline": "生活感、游戏同频"
+    },
+    {
+      "id": "qq-09",
+      "displayName": "凉梦",
+      "nickname": "凉梦",
+      "traits": {
+        "game": 74,
+        "anime": 61,
+        "tech": 74,
+        "life": 55,
+        "humor": 48,
+        "talkative": 55,
+        "steady": 44,
+        "long_form": 71,
+        "media": 23,
+        "social": 61
+      },
+      "tagline": "游戏同频、折腾能力、二次元雷达"
+    },
+    {
+      "id": "qq-10",
+      "displayName": "两个吃闲饭的(206发出雾切，94发无瓦)自律ing",
+      "nickname": "两个吃闲饭的(206发出雾切，94发无瓦)自律ing",
+      "traits": {
+        "game": 23,
+        "anime": 26,
+        "tech": 26,
+        "life": 77,
+        "humor": 39,
+        "talkative": 52,
+        "steady": 55,
+        "long_form": 36,
+        "media": 33,
+        "social": 29
+      },
+      "tagline": "生活感"
+    },
+    {
+      "id": "qq-11",
+      "displayName": "本牌佬，只取冥神，不取对象",
+      "nickname": "本牌佬，只取冥神，不取对象",
+      "traits": {
+        "game": 61,
+        "anime": 71,
+        "tech": 55,
+        "life": 74,
+        "humor": 80,
+        "talkative": 48,
+        "steady": 33,
+        "long_form": 64,
+        "media": 52,
+        "social": 80
+      },
+      "tagline": "接梗气氛、生活感、二次元雷达"
+    },
+    {
+      "id": "qq-12",
+      "displayName": "亘古冥辉",
+      "nickname": "亘古冥辉",
+      "traits": {
+        "game": 67,
+        "anime": 64,
+        "tech": 67,
+        "life": 58,
+        "humor": 23,
+        "talkative": 45,
+        "steady": 26,
+        "long_form": 39,
+        "media": 58,
+        "social": 67
+      },
+      "tagline": "游戏同频、折腾能力、二次元雷达"
+    },
+    {
+      "id": "qq-13",
+      "displayName": "神经VT4学妹不会遇到吞后效的BMP-2M学姐",
+      "nickname": "神经VT4学妹不会遇到吞后效的BMP-2M学姐",
+      "traits": {
+        "game": 71,
+        "anime": 33,
+        "tech": 39,
+        "life": 67,
+        "humor": 61,
+        "talkative": 42,
+        "steady": 48,
+        "long_form": 48,
+        "media": 29,
+        "social": 64
+      },
+      "tagline": "游戏同频、生活感、接梗气氛"
+    },
+    {
+      "id": "qq-14",
+      "displayName": "德莉莎世界第一可爱",
+      "nickname": "德莉莎世界第一可爱",
+      "traits": {
+        "game": 26,
+        "anime": 29,
+        "tech": 42,
+        "life": 45,
+        "humor": 52,
+        "talkative": 39,
+        "steady": 39,
+        "long_form": 29,
+        "media": 77,
+        "social": 39
+      },
+      "tagline": "接梗气氛、生活感"
+    },
+    {
+      "id": "qq-15",
+      "displayName": "风拂过",
+      "nickname": "风拂过",
+      "traits": {
+        "game": 52,
+        "anime": 45,
+        "tech": 23,
+        "life": 52,
+        "humor": 42,
+        "talkative": 36,
+        "steady": 23,
+        "long_form": 26,
+        "media": 20,
+        "social": 36
+      },
+      "tagline": "游戏同频、生活感、二次元雷达"
+    },
+    {
+      "id": "qq-16",
+      "displayName": "自律ing...",
+      "nickname": "自律ing...",
+      "traits": {
+        "game": 42,
+        "anime": 39,
+        "tech": 77,
+        "life": 42,
+        "humor": 77,
+        "talkative": 33,
+        "steady": 44,
+        "long_form": 80,
+        "media": 71,
+        "social": 23
+      },
+      "tagline": "折腾能力、接梗气氛"
+    },
+    {
+      "id": "qq-17",
+      "displayName": "康酱二号粉丝",
+      "nickname": "康酱二号粉丝",
+      "traits": {
+        "game": 29,
+        "anime": 77,
+        "tech": 29,
+        "life": 39,
+        "humor": 74,
+        "talkative": 29,
+        "steady": 36,
+        "long_form": 33,
+        "media": 26,
+        "social": 45
+      },
+      "tagline": "二次元雷达、接梗气氛"
+    },
+    {
+      "id": "qq-18",
+      "displayName": "卧室里放片把自己关在门外cos无能的丈夫",
+      "nickname": "卧室里放片把自己关在门外cos无能的丈夫",
+      "traits": {
+        "game": 64,
+        "anime": 58,
+        "tech": 61,
+        "life": 71,
+        "humor": 67,
+        "talkative": 26,
+        "steady": 29,
+        "long_form": 77,
+        "media": 67,
+        "social": 71
+      },
+      "tagline": "生活感、接梗气氛、游戏同频"
+    },
+    {
+      "id": "qq-19",
+      "displayName": "向……？",
+      "nickname": "向……？",
+      "traits": {
+        "game": 77,
+        "anime": 80,
+        "tech": 64,
+        "life": 26,
+        "humor": 58,
+        "talkative": 23,
+        "steady": 20,
+        "long_form": 61,
+        "media": 36,
+        "social": 77
+      },
+      "tagline": "二次元雷达、游戏同频、折腾能力"
+    },
+    {
+      "id": "manual-20",
+      "displayName": "赤石小王",
+      "nickname": "赤石小王",
+      "traits": {
+        "game": 50,
+        "anime": 50,
+        "tech": 50,
+        "life": 50,
+        "humor": 50,
+        "talkative": 50,
+        "steady": 50,
+        "long_form": 50,
+        "media": 50,
+        "social": 50
+      },
+      "tagline": "站长自定义卡",
+      "manual": true
+    }
+  ]
+}

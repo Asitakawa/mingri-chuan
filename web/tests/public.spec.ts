@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright'
 
 const rooms = [
   ['/myo/text', '文字整理'], ['/myo/json', 'JSON 格式化'], ['/myo/draw', '随手抽签'],
-  ['/myo/pairs', '河畔翻翻乐'], ['/myo/lights', '点亮河岸']
+  ['/myo/pairs', '河畔翻翻乐'], ['/myo/lights', '点亮河岸'], ['/myo/partner', '测测谁是你的老婆/老公']
 ] as const
 const routes = [
   '/', '/blog', '/journal', '/timeline', '/anime', '/map', '/characters', '/myo',
@@ -121,7 +121,7 @@ test('ambient sound waits for a gesture and respects pausing on the next visit',
   await expect(page.getByRole('button',{name:'播放',exact:true})).toBeVisible()
   await expect(page.getByLabel('首次点按时播放河岸晚风')).not.toBeChecked()
 })
-test('myo opens five distinct pages from the homepage, including on reload and return', async ({page}) => {
+test('myo opens six distinct pages from the homepage, including on reload and return', async ({page}) => {
   await open(page, '/')
   await page.locator('#routes').getByRole('link', {name: /妙妙屋/}).click()
   const main = page.getByRole('main')
@@ -138,7 +138,8 @@ test('myo opens five distinct pages from the homepage, including on reload and r
     await page.waitForFunction(() => document.documentElement.dataset.interactive === 'yes')
     await expect(page).toHaveTitle(name + ' · 妙妙屋 · 明日川')
     await expect(main.getByRole('heading', {level: 1})).toHaveText(name)
-    await expect(main.locator('textarea, .pairs, .windows')).toHaveCount(1)
+    if (path === '/myo/partner') await expect(main.locator('.partner-game')).toHaveCount(1)
+    else await expect(main.locator('textarea, .pairs, .windows')).toHaveCount(1)
     const back = main.getByRole('link', {name: '返回妙妙屋'})
     await expect(back).toHaveAttribute('href', '/myo')
     await back.click()
@@ -250,6 +251,27 @@ test('myo tools and games run independently without publishing', async ({page}) 
   const afterPlay = await (await page.request.get('/api/timeline')).json()
   expect(afterPlay.results).toEqual(original.results)
   expect(afterPlay.count).toBe(original.count)
+})
+
+test('QQ nickname partner game offers two lengths, cards, and a radar result', async ({page}) => {
+  await open(page, '/myo/partner')
+  await expect(page.getByText('沙雕网友游戏生活聊天群 · QQ 昵称版')).toBeVisible()
+  await expect(page.getByText('不展示 QQ 号和聊天原句')).toBeVisible()
+  await expect(page.locator('.friend-card')).toHaveCount(20)
+  await page.getByRole('button', { name: '简单测试 · 10 题' }).click()
+  for (let index = 0; index < 10; index++) {
+    await expect(page.getByText(new RegExp(`简单测试 · 第 ${index + 1} / 10 题`))).toBeVisible()
+    await page.locator('.choice').first().click()
+  }
+  await expect(page.getByText('你的老婆/老公候选结果')).toBeVisible()
+  await expect(page.locator('.result-card h2')).not.toHaveText('暂时没有结果')
+  await expect(page.locator('.radar-wrap')).toBeVisible()
+  await expect(page.locator('.score-list div')).toHaveCount(6)
+  await expect(page.getByText('另外两位接近人选')).toBeVisible()
+  await page.getByRole('button', { name: '重新测试' }).click()
+  await page.getByRole('button', { name: '全面测试 · 20 题' }).click()
+  for (let index = 0; index < 20; index++) await page.locator('.choice').first().click()
+  await expect(page.getByText('你的老婆/老公候选结果')).toBeVisible()
 })
 
 test('browse anime and interact with the house guide',async ({page})=>{

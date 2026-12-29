@@ -4,9 +4,9 @@ import { myoRooms } from '~/utils/myo'
 
 const groups = [
   { id: 'tools', name: '小工具', icon: Wrench, rooms: ['text', 'json', 'draw'] },
-  { id: 'games', name: '小游戏', icon: Gamepad2, rooms: ['pairs', 'lights'] }
+  { id: 'games', name: '小游戏', icon: Gamepad2, rooms: ['pairs', 'lights', 'partner'] }
 ] as const
-const gameArt = { pairs: '/art/world/myo-panda.webp', lights: '/art/world/myo-expression.webp' } as const
+const gameArt = { pairs: '/art/world/myo-panda.webp', lights: '/art/world/myo-expression.webp', partner: '/art/world/journal-chibi-alt.webp' } as const
 
 useHead({ title: '妙妙屋 · 明日川' })
 </script>
@@ -29,7 +29,7 @@ useHead({ title: '妙妙屋 · 明日川' })
         <NuxtLink v-for="key in group.rooms" :key="key" :to="'/myo/' + key"
                   class="room panel" :class="'tone-' + myoRooms[key].tone">
           <span class="feature-graphic" aria-hidden="true">
-            <img v-if="key === 'pairs' || key === 'lights'" :src="gameArt[key]" alt="" width="60" height="60" />
+            <img v-if="key === 'pairs' || key === 'lights' || key === 'partner'" :src="gameArt[key]" alt="" width="60" height="60" />
             <template v-else><component :is="myoRooms[key].icon" :size="30" :stroke-width="1.8" /><i /><i /></template>
           </span>
           <div>

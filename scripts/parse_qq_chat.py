@@ -93,6 +93,103 @@ class TextCollector(HTMLParser):
         self._flush()
 
 
+class QQHTMLMessageParser(HTMLParser):
+    """Parse the message cards emitted by qq-chat-exporter.
+
+    The exporter renders one ``div.m`` card per message.  The sender, body and
+    timestamp live in separate nested elements, so flattening the whole page
+    into lines loses their relationship and can turn the nickname into part of
+    the message body.  This small parser keeps the card boundaries without
+    requiring BeautifulSoup or another runtime dependency.
+    """
+
+    def __init__(self, redact: bool = True) -> None:
+        super().__init__(convert_charrefs=True)
+        self.redact = redact
+        self.messages: list[Message] = []
+        self.current: dict[str, str] | None = None
+        self.message_depth: int | None = None
+        self.field: str | None = None
+        self.field_depth: int | None = None
+        self.line_number = 0
+        self.stack: list[str] = []
+
+    @staticmethod
+    def _classes(attrs: list[tuple[str, str | None]]) -> set[str]:
+        values = dict(attrs).get("class") or ""
+        return set(values.split())
+
+    def _finish_message(self) -> None:
+        if not self.current:
+            return
+        sender = clean_text(self.current["sender"], self.redact)
+        text = clean_text(self.current["text"], self.redact)
+        timestamp = normalize_timestamp(self.current["timestamp"])
+        if sender and text:
+            self.messages.append(Message(sender, text, timestamp, self.line_number))
+        self.current = None
+        self.message_depth = None
+        self.field = None
+        self.field_depth = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        self.line_number += 1
+        self.stack.append(tag.lower())
+        classes = self._classes(attrs)
+        if tag.lower() == "div" and "m" in classes:
+            # A malformed export should not make one broken card swallow the
+            # rest of the file.
+            self._finish_message()
+            self.current = {"sender": "", "text": "", "timestamp": ""}
+            self.message_depth = len(self.stack)
+            return
+        if self.current is None:
+            return
+        if tag.lower() == "div" and "nm" in classes:
+            self.field = "sender"
+            self.field_depth = len(self.stack)
+        elif tag.lower() == "div" and "bub" in classes:
+            self.field = "text"
+            self.field_depth = len(self.stack)
+        elif tag.lower() == "time":
+            self.field = "timestamp"
+            self.field_depth = len(self.stack)
+
+    def handle_endtag(self, tag: str) -> None:
+        lowered = tag.lower()
+        if self.current is not None and self.field_depth == len(self.stack):
+            self.field = None
+            self.field_depth = None
+        if self.current is not None and self.message_depth == len(self.stack) and lowered == "div":
+            self._finish_message()
+        if self.stack:
+            self.stack.pop()
+
+    def handle_data(self, data: str) -> None:
+        if self.current is not None and self.field is not None:
+            self.current[self.field] += data
+
+    def close(self) -> None:
+        super().close()
+        self._finish_message()
+
+
+def parse_qq_html(source: Path, redact: bool = True) -> list[Message]:
+    """Parse qq-chat-exporter HTML while retaining actual sender names."""
+    text, encoding = decode_text(source)
+    parser = QQHTMLMessageParser(redact=redact)
+    parser.feed(text)
+    parser.close()
+    if not parser.messages:
+        raise ValueError(f"no qq-chat-exporter message cards recognized in HTML export ({encoding})")
+    return [
+        message
+        for message in parser.messages
+        if message.sender not in {"成员", ""}
+        and not (message.timestamp or "").startswith("1970-")
+    ]
+
+
 def safe_member_name(name: str) -> PurePosixPath:
     """Reject absolute paths, traversal and Windows path tricks in ZIPs."""
     path = PurePosixPath(name)
@@ -416,10 +513,16 @@ def parse_export(source: Path, redact: bool = True, anonymize: bool = False) -> 
     elif suffix == ".csv":
         messages = parse_csv(source, redact)
     elif suffix in {".html", ".htm"}:
-        text, encoding = decode_text(source)
-        messages = list(iter_text_messages(html_lines(text), redact))
-        if not messages:
-            raise ValueError(f"no message rows recognized in HTML export ({encoding})")
+        # qq-chat-exporter emits semantic message cards.  Prefer that parser so
+        # the actual nickname is retained.  Fall back to generic HTML text for
+        # other exporters that do not use the same card structure.
+        try:
+            messages = parse_qq_html(source, redact)
+        except ValueError:
+            text, encoding = decode_text(source)
+            messages = list(iter_text_messages(html_lines(text), redact))
+            if not messages:
+                raise ValueError(f"no message rows recognized in HTML export ({encoding})")
     else:
         text, encoding = decode_text(source)
         messages = list(iter_text_messages(text.splitlines(), redact))
