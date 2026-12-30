@@ -321,10 +321,12 @@ Nuxt 类型检查、生产构建、7 项隔离 Edge 公共页、无障碍、开�
 | 公网验收 | 首页、小游戏、JSON 数据和旧站均返回 200。个性化点评和 20 张卡片已在线。 |
 | 服务 | PostgreSQL、Django、Nuxt、备份定时器 active，Nginx 配置检查通过。 |
 
-## 2026-12-30 群友卡片雷达补全（待发布）
+## 2026-12-30 群友卡片雷达补全 `2025fdc`
 
 | 项目 | 结果 |
 |---|---|
 | 卡片 | 20 位群友卡片全部增加六项指标雷达图、指标摘要和个性化点评。 |
 | 验收 | `npm run typecheck`、`npm run build`、`scripts/river.py check` 通过，并补充前端断言验证雷达数量与卡片数量一致。 |
-| 发布 | 本地修改已完成，待提交、推送和服务器原子切换。 |
+| 发布 | `2025fdc` 已推送 GitHub，服务器 `/srv/mingri-chuan/current` 已原子切换到该 release，旧版 `04662ac` 保留回退。服务器 Nuxt 构建曾长时间卡在客户端打包，本次改用本地已通过生产构建的 `.output` 上传，未切换半成品。 |
+| 线上验收 | `myworld.asitakawa.top/`、`/myo/partner`、`/data/qq-partner-game.json` 和 `www.asitakawa.top/` 均返回 200。公网页面确认 20 位昵称卡片和 20 个六项指标雷达可见，四个生产服务 active，`nginx -t` 通过。 |
+| 清理 | 服务器本轮 staging 包和本机临时部署密钥、归档包已清理。 |
