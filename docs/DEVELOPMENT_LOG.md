@@ -320,3 +320,11 @@ Nuxt 类型检查、生产构建、7 项隔离 Edge 公共页、无障碍、开�
 | 生产检查 | Node 24 构建、Django 生产 PostgreSQL 迁移检查、deploy check、preflight 均通过。 |
 | 公网验收 | 首页、小游戏、JSON 数据和旧站均返回 200。个性化点评和 20 张卡片已在线。 |
 | 服务 | PostgreSQL、Django、Nuxt、备份定时器 active，Nginx 配置检查通过。 |
+
+## 2026-12-30 群友卡片雷达补全（待发布）
+
+| 项目 | 结果 |
+|---|---|
+| 卡片 | 20 位群友卡片全部增加六项指标雷达图、指标摘要和个性化点评。 |
+| 验收 | `npm run typecheck`、`npm run build`、`scripts/river.py check` 通过，并补充前端断言验证雷达数量与卡片数量一致。 |
+| 发布 | 本地修改已完成，待提交、推送和服务器原子切换。 |
